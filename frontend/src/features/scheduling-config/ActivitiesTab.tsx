@@ -15,7 +15,7 @@ import { ColorSwatch } from './ColorSwatch';
 import { Checkbox, EditorPanel, Field, ReasonField, SaveError, serverFieldErrors } from './form';
 import { COLOR_TOKENS, KIND_LABELS } from './labels';
 import { ListHeader } from './ListHeader';
-import type { Activity, ActivityKind } from './types';
+import type { Activity } from './types';
 import { ACTIVITY_KINDS } from './types';
 
 const FIELDS = new Set([
@@ -39,7 +39,7 @@ function ActivityEditor({
   const qc = useQueryClient();
   const [code, setCode] = useState(item?.code ?? '');
   const [name, setName] = useState(item?.name ?? '');
-  const [kind, setKind] = useState<ActivityKind>(item?.kind ?? 'work');
+  const [kind, setKind] = useState<string>(item?.kind ?? 'work');
   const [paid, setPaid] = useState(item?.is_paid ?? true);
   const [capacity, setCapacity] = useState(item?.counts_toward_capacity ?? false);
   const [color, setColor] = useState(item?.color_token ?? COLOR_TOKENS[3]?.token ?? 'primary');
@@ -117,7 +117,7 @@ function ActivityEditor({
           hint="Código estable: no depende del color ni del nombre."
         >
           {(p) => (
-            <Select {...p} value={kind} onChange={(e) => setKind(e.target.value as ActivityKind)}>
+            <Select {...p} value={kind} onChange={(e) => setKind(e.target.value)}>
               {ACTIVITY_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {KIND_LABELS[k]}

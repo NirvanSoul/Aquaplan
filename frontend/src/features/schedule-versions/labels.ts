@@ -1,23 +1,18 @@
-import type { VersionKind, VersionStatus } from './types';
-
-export const STATUS_LABELS: Record<VersionStatus, string> = {
+export const STATUS_LABELS: Record<string, string> = {
   draft: 'Borrador',
   in_review: 'En revisión',
   published: 'Publicado',
   superseded: 'Sustituido',
   discarded: 'Descartado',
 };
-export const STATUS_TONES: Record<
-  VersionStatus,
-  'neutral' | 'info' | 'success' | 'warning' | 'danger'
-> = {
+export const STATUS_TONES: Record<string, 'neutral' | 'info' | 'success' | 'warning' | 'danger'> = {
   draft: 'warning',
   in_review: 'info',
   published: 'success',
   superseded: 'neutral',
   discarded: 'neutral',
 };
-export const KIND_LABELS: Record<VersionKind, string> = { plan: 'Plan', scenario: 'Escenario' };
+export const KIND_LABELS: Record<string, string> = { plan: 'Plan', scenario: 'Escenario' };
 export const SKIP_LABELS: Record<string, string> = {
   employee_not_in_unit: 'Persona fuera de la unidad',
   date_outside_period: 'Fecha fuera del periodo',

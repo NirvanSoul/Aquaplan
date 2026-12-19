@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employees/{id}/work-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** PUT /employees/{id}/work-profile */
+        put: operations["put_employee_work_profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -227,6 +244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/org/units/{id}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** PUT /org/units/{id}/calendar */
+        put: operations["put_unit_calendar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/org/units/{id}/move": {
         parameters: {
             query?: never;
@@ -244,10 +278,345 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /schedules */
+        get: operations["list"];
+        put?: never;
+        /** POST /schedules */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /schedules/{id} */
+        get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /schedules/{id}/coverage?date=&block_minutes=30 */
+        get: operations["coverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /schedules/{id}/discard */
+        post: operations["discard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /schedules/{id}/export.csv */
+        get: operations["export_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /schedules/{id}/findings */
+        get: operations["findings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /schedules/{id}/shifts */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/shifts/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** POST /schedules/{id}/shifts/bulk */
+        post: operations["bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** PUT /schedules/{id}/shifts/{shift_id} */
+        put: operations["replace"];
+        post?: never;
+        /** DELETE /schedules/{id}/shifts/{shift_id}?revision= */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /scheduling/activities */
+        get: operations["list"];
+        put?: never;
+        /** POST /scheduling/activities */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** PATCH /scheduling/activities/{id} */
+        patch: operations["patch"];
+        trace?: never;
+    };
+    "/api/v1/scheduling/calendars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /scheduling/calendars */
+        get: operations["list"];
+        put?: never;
+        /** POST /scheduling/calendars */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/calendars/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** PATCH /scheduling/calendars/{id} */
+        patch: operations["patch"];
+        trace?: never;
+    };
+    "/api/v1/scheduling/shift-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /scheduling/shift-templates */
+        get: operations["list"];
+        put?: never;
+        /** POST /scheduling/shift-templates */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/shift-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** PATCH /scheduling/shift-templates/{id} */
+        patch: operations["patch"];
+        trace?: never;
+    };
+    "/api/v1/scheduling/work-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /scheduling/work-profiles */
+        get: operations["list"];
+        put?: never;
+        /** POST /scheduling/work-profiles */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduling/work-profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** PATCH /scheduling/work-profiles/{id} */
+        patch: operations["patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Actividad del catálogo (BR-09: `kind` estable separado de color y etiqueta). */
+        Activity: {
+            active: boolean;
+            code: string;
+            /** @description Nombre de token del sistema de diseño (no un color hexadecimal). */
+            color_token: string;
+            counts_toward_capacity: boolean;
+            /** Format: uuid */
+            id: string;
+            is_paid: boolean;
+            /** @description `work`, `break`, `meal`, `training`, `meeting` u `other`. */
+            kind: string;
+            name: string;
+            /** Format: int32 */
+            revision: number;
+        };
+        ActivityBody: {
+            /** Format: uuid */
+            activity_id: string;
+            /** @example 12:30 */
+            end_time: string;
+            /**
+             * @description `HH:MM` (sin segundos).
+             * @example 08:30
+             */
+            start_time: string;
+        };
+        ActivityOut: {
+            /** Format: uuid */
+            activity_id: string;
+            /** @example 12:30 */
+            end_time: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description `HH:MM`.
+             * @example 08:30
+             */
+            start_time: string;
+        };
         ArchiveRequest: {
             /**
              * Format: date
@@ -278,6 +647,123 @@ export interface components {
             items: components["schemas"]["AuditItem"][];
             next_cursor?: string | null;
         };
+        BlockOut: {
+            /**
+             * Format: int32
+             * @description Personas con actividad de capacidad que ocupa todo el bloque.
+             */
+            capacity_count: number;
+            /** @example 09:00 */
+            end: string;
+            /**
+             * Format: int32
+             * @description Personas con capacidad solo en parte del bloque.
+             */
+            partial_count: number;
+            /** @example 08:30 */
+            start: string;
+        };
+        BulkBody: {
+            /** @description ≤ 42 fechas dentro del periodo; empleados × fechas ≤ 10 000. */
+            dates: string[];
+            /** @description ≤ 1000. */
+            employee_ids: string[];
+            /** @description `skip`: omite a quien ya tiene turnos ese día; `replace`: sustituye todos sus turnos del día. */
+            on_existing: string;
+            reason?: string | null;
+            /** Format: uuid */
+            template_id: string;
+        };
+        BulkResult: {
+            created: number;
+            replaced: number;
+            skipped: components["schemas"]["BulkSkipped"][];
+        };
+        BulkSkipped: {
+            /**
+             * @description `employee_not_in_unit`, `shift_exists` o el primer código de error de validación del
+             *     turno que se habría creado (`closed_day`, `meal_minutes_mismatch`, …).
+             */
+            code: string;
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: date */
+            work_date: string;
+        };
+        /** @description Calendario con todo su historial de horas (filtrar por `valid_from`/`valid_to`) y excepciones. */
+        Calendar: {
+            code: string;
+            exceptions: components["schemas"]["CalendarExceptionOut"][];
+            hours: components["schemas"]["CalendarHoursOut"][];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            revision: number;
+            timezone: string;
+        };
+        CalendarExceptionOut: {
+            closes_at?: string | null;
+            is_closed: boolean;
+            note?: string | null;
+            /** Format: date */
+            on_date: string;
+            opens_at?: string | null;
+        };
+        /** @description Horario de apertura de un día ISO de la semana con su vigencia. */
+        CalendarHoursOut: {
+            closes_at: string;
+            opens_at: string;
+            /** Format: date */
+            valid_from: string;
+            /**
+             * Format: date
+             * @description Fin exclusivo; `null` = vigente sin fecha de fin.
+             */
+            valid_to?: string | null;
+            /**
+             * Format: int32
+             * @description 1 = lunes … 7 = domingo.
+             */
+            weekday: number;
+        };
+        CoverageOut: {
+            /** Format: int32 */
+            block_minutes: number;
+            blocks: components["schemas"]["BlockOut"][];
+            /** Format: date */
+            date: string;
+            opening?: components["schemas"]["OpeningOut"] | null;
+        };
+        CreateActivity: {
+            /** @description Por defecto `true`. */
+            active?: boolean | null;
+            code: string;
+            color_token: string;
+            counts_toward_capacity: boolean;
+            is_paid: boolean;
+            kind: string;
+            name: string;
+            reason?: string | null;
+        };
+        CreateCalendar: {
+            code: string;
+            /**
+             * Format: date
+             * @description Vigencia de `hours`; obligatoria si `hours` no está vacío.
+             */
+            effective_from?: string | null;
+            exceptions?: components["schemas"]["ExceptionInput"][];
+            hours?: components["schemas"]["HoursInput"][];
+            name: string;
+            reason?: string | null;
+            /** @description Zona IANA (validada por PostgreSQL). */
+            timezone: string;
+        };
+        CreateResult: {
+            skipped: components["schemas"]["Skipped"][];
+            version: components["schemas"]["VersionOut"];
+        };
         CreateTeam: {
             code: string;
             name: string;
@@ -286,6 +772,18 @@ export interface components {
             unit_id: string;
             /** Format: date */
             valid_from: string;
+        };
+        CreateTemplate: {
+            active?: boolean | null;
+            activities?: components["schemas"]["TemplateActivityInput"][];
+            code: string;
+            end_time: string;
+            modality?: string | null;
+            name: string;
+            reason?: string | null;
+            start_time: string;
+            /** Format: uuid */
+            work_profile_id?: string | null;
         };
         CreateUnit: {
             code: string;
@@ -300,6 +798,47 @@ export interface components {
             /** Format: date */
             valid_from: string;
         };
+        CreateVersion: {
+            /**
+             * Format: uuid
+             * @description Copia turnos y actividades de otra versión visible, desplazando las fechas.
+             */
+            copy_from_version_id?: string | null;
+            /**
+             * Format: int32
+             * @description 1..=42.
+             */
+            days: number;
+            /** @description `plan` o `scenario`. */
+            kind: string;
+            label: string;
+            /** Format: date */
+            period_start: string;
+            reason?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+        };
+        CreateWorkProfile: {
+            active?: boolean | null;
+            /**
+             * Format: int32
+             * @description 0..=1440.
+             */
+            break_minutes: number;
+            code: string;
+            /**
+             * Format: int32
+             * @description 0..=1440.
+             */
+            meal_minutes: number;
+            name: string;
+            /**
+             * Format: int32
+             * @description 1..=1440.
+             */
+            paid_minutes: number;
+            reason?: string | null;
+        };
         DemoLogin: {
             /** Format: uuid */
             user_id: string;
@@ -313,6 +852,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             roles: components["schemas"]["DemoRole"][];
+        };
+        DiscardBody: {
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
         };
         EmployeeDetail: components["schemas"]["EmployeeItem"] & {
             /** @description Historial de pertenencias, más reciente primero. */
@@ -334,10 +878,33 @@ export interface components {
             team?: components["schemas"]["NamedRef"] | null;
             unit?: components["schemas"]["NamedRef"] | null;
         };
+        EmployeeOut: {
+            display_name: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description `false` para quien tiene turnos en la versión pero ningún día del periodo pertenece
+             *     a la unidad (ver hallazgo `employee_not_in_unit`).
+             */
+            in_unit: boolean;
+            is_supervisor: boolean;
+            team?: components["schemas"]["NamedRef"] | null;
+            work_profile?: components["schemas"]["ProfileRef"] | null;
+        };
         EmployeePage: {
             items: components["schemas"]["EmployeeItem"][];
             /** @description Cursor opaco para la página siguiente; `null` en la última. */
             next_cursor?: string | null;
+        };
+        EmployeeWorkProfileOut: {
+            /** Format: uuid */
+            employee_id: string;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+            /** Format: uuid */
+            work_profile_id: string;
         };
         ErrorBody: {
             /** @description Código estable en snake_case (p. ej. `revision_conflict`, `hierarchy_cycle`). */
@@ -351,10 +918,38 @@ export interface components {
         ErrorEnvelope: {
             error: components["schemas"]["ErrorBody"];
         };
+        ExceptionInput: {
+            closes_at?: string | null;
+            is_closed: boolean;
+            note?: string | null;
+            /** Format: date */
+            on_date: string;
+            /** @description Obligatorio si `is_closed = false`; prohibido si es `true`. */
+            opens_at?: string | null;
+        };
         FieldErrorDoc: {
             code: string;
             field: string;
             message: string;
+        };
+        /** @description Hallazgo de validación (copia serializable del dominio). */
+        FindingDto: {
+            /** @description Código estable: `invalid_time_range`, `shift_overlap`, `paid_minutes_mismatch`, … */
+            code: string;
+            /** Format: uuid */
+            employee_id?: string | null;
+            /** @description Campo afectado: `range`, `activities[2]`, … */
+            field?: string | null;
+            message: string;
+            /** @description `error` (bloquea guardar) o `warning`. */
+            severity: string;
+            /** Format: uuid */
+            shift_id?: string | null;
+            /** Format: date */
+            work_date?: string | null;
+        };
+        FindingsOut: {
+            findings: components["schemas"]["FindingDto"][];
         };
         Grant: {
             permissions: string[];
@@ -368,6 +963,15 @@ export interface components {
         Health: {
             db: string;
             status: string;
+        };
+        HoursInput: {
+            closes_at: string;
+            opens_at: string;
+            /**
+             * Format: int32
+             * @description 1 = lunes … 7 = domingo. Día sin fila = cerrado.
+             */
+            weekday: number;
         };
         Me: {
             demo: boolean;
@@ -413,6 +1017,12 @@ export interface components {
             id: string;
             name: string;
         };
+        OpeningOut: {
+            /** @example 18:30 */
+            end: string;
+            /** @example 08:30 */
+            start: string;
+        };
         /** @description Equipo de una unidad. */
         OrgTeam: {
             code: string;
@@ -455,6 +1065,54 @@ export interface components {
              */
             valid_to?: string | null;
         };
+        /** @description El `code` no se puede editar (identidad estable). */
+        PatchActivity: {
+            active?: boolean | null;
+            color_token?: string | null;
+            counts_toward_capacity?: boolean | null;
+            is_paid?: boolean | null;
+            kind?: string | null;
+            name?: string | null;
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
+        };
+        /**
+         * @description El `code` no se puede editar. `hours` cierra la vigencia de las horas actuales en
+         *     `effective_from` y abre las nuevas desde esa fecha (no borra el pasado);
+         *     `exceptions` reemplaza la lista completa.
+         */
+        PatchCalendar: {
+            /**
+             * Format: date
+             * @description Obligatorio si hay `hours`.
+             */
+            effective_from?: string | null;
+            exceptions?: components["schemas"]["ExceptionInput"][] | null;
+            hours?: components["schemas"]["HoursInput"][] | null;
+            name?: string | null;
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
+            timezone?: string | null;
+        };
+        /**
+         * @description El `code` no se puede editar. `activities` reemplaza la lista completa.
+         *     `work_profile_id` / `modality` aceptan `null` para quitar el valor.
+         */
+        PatchTemplate: {
+            active?: boolean | null;
+            activities?: components["schemas"]["TemplateActivityInput"][] | null;
+            end_time?: string | null;
+            modality?: string | null;
+            name?: string | null;
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
+            start_time?: string | null;
+            /** Format: uuid */
+            work_profile_id?: string | null;
+        };
         PatchUnit: {
             kind?: string | null;
             name?: string | null;
@@ -463,6 +1121,20 @@ export interface components {
              * Format: int32
              * @description Revisión leída por el cliente (concurrencia optimista).
              */
+            revision: number;
+        };
+        /** @description El `code` no se puede editar. */
+        PatchWorkProfile: {
+            active?: boolean | null;
+            /** Format: int32 */
+            break_minutes?: number | null;
+            /** Format: int32 */
+            meal_minutes?: number | null;
+            name?: string | null;
+            /** Format: int32 */
+            paid_minutes?: number | null;
+            reason?: string | null;
+            /** Format: int32 */
             revision: number;
         };
         PositionHistory: {
@@ -474,6 +1146,182 @@ export interface components {
             valid_from: string;
             /** Format: date */
             valid_to?: string | null;
+        };
+        ProfileRef: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        SetEmployeeWorkProfile: {
+            /** Format: date */
+            effective_from: string;
+            reason?: string | null;
+            /** Format: uuid */
+            work_profile_id: string;
+        };
+        SetUnitCalendar: {
+            /** Format: uuid */
+            calendar_id: string;
+            /** Format: date */
+            effective_from: string;
+            reason?: string | null;
+        };
+        ShiftBody: {
+            activities?: components["schemas"]["ActivityBody"][];
+            /** Format: uuid */
+            employee_id: string;
+            /** @example 17:30 */
+            end_time: string;
+            /** @description `onsite` o `remote`. */
+            modality: string;
+            /** @description Hasta 200 caracteres; sin datos sensibles. */
+            note?: string | null;
+            reason?: string | null;
+            /**
+             * @description `HH:MM`; el turno no cruza medianoche (`24:00` no se admite).
+             * @example 08:30
+             */
+            start_time: string;
+            /** Format: uuid */
+            template_id?: string | null;
+            /** Format: date */
+            work_date: string;
+        };
+        ShiftOut: {
+            activities: components["schemas"]["ActivityOut"][];
+            /** Format: uuid */
+            employee_id: string;
+            /** @example 17:30 */
+            end_time: string;
+            /** Format: uuid */
+            id: string;
+            /** @description `onsite` o `remote`. */
+            modality: string;
+            note?: string | null;
+            /** Format: int32 */
+            revision: number;
+            /** @example 08:30 */
+            start_time: string;
+            /** Format: uuid */
+            template_id?: string | null;
+            /** Format: date */
+            work_date: string;
+        };
+        ShiftResult: {
+            /** @description Avisos (no bloqueantes) del turno guardado. */
+            findings: components["schemas"]["FindingDto"][];
+            shift: components["schemas"]["ShiftOut"];
+        };
+        /** @description Plantilla de turno con sus actividades ordenadas por inicio. */
+        ShiftTemplate: {
+            active: boolean;
+            activities: components["schemas"]["TemplateActivity"][];
+            code: string;
+            end_time: string;
+            /** Format: uuid */
+            id: string;
+            /** @description `onsite` o `remote`. */
+            modality?: string | null;
+            name: string;
+            /** Format: int32 */
+            revision: number;
+            start_time: string;
+            /** Format: uuid */
+            work_profile_id?: string | null;
+        };
+        Skipped: {
+            /**
+             * @description `employee_not_in_unit`, `date_outside_period` o el primer código de error de validación
+             *     que haría rechazar el turno copiado (p. ej. `closed_day`, `meal_minutes_mismatch`).
+             */
+            code: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            /**
+             * Format: date
+             * @description Fecha del turno ya desplazada al nuevo periodo.
+             */
+            work_date?: string | null;
+        };
+        TemplateActivity: {
+            /** Format: uuid */
+            activity_id: string;
+            /** @description `HH:MM`. */
+            end_time: string;
+            /** Format: uuid */
+            id: string;
+            /** @description `HH:MM`. */
+            start_time: string;
+        };
+        TemplateActivityInput: {
+            /** Format: uuid */
+            activity_id: string;
+            end_time: string;
+            /** @description `HH:MM` (sin segundos). */
+            start_time: string;
+        };
+        UnitCalendarOut: {
+            /** Format: uuid */
+            calendar_id: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+        };
+        UpdateShiftBody: components["schemas"]["ShiftBody"] & {
+            /**
+             * Format: int32
+             * @description Revisión del turno que se editó (concurrencia optimista).
+             */
+            revision: number;
+        };
+        VersionDetail: {
+            employees: components["schemas"]["EmployeeOut"][];
+            shifts: components["schemas"]["ShiftOut"][];
+            version: components["schemas"]["VersionOut"];
+        };
+        VersionOut: {
+            /** Format: uuid */
+            base_version_id?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: uuid */
+            id: string;
+            /** @description `plan` o `scenario`. */
+            kind: string;
+            label: string;
+            /** Format: date */
+            period_end_exclusive: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: int32 */
+            revision: number;
+            /** Format: int64 */
+            shift_count: number;
+            /** @description `draft`, `in_review`, `published`, `superseded` o `discarded`. */
+            status: string;
+            unit: components["schemas"]["NamedRef"];
+        };
+        /** @description Perfil de jornada: minutos de referencia configurables (las discrepancias son avisos, BR-07). */
+        WorkProfile: {
+            active: boolean;
+            /** Format: int32 */
+            break_minutes: number;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            meal_minutes: number;
+            name: string;
+            /** Format: int32 */
+            paid_minutes: number;
+            /** Format: int32 */
+            revision: number;
         };
     };
     responses: never;
@@ -726,6 +1574,65 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    put_employee_work_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del empleado */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetEmployeeWorkProfile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeWorkProfileOut"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description future_change_scheduled, overlapping_validity */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1170,6 +2077,65 @@ export interface operations {
             };
         };
     };
+    put_unit_calendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la unidad */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetUnitCalendar"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitCalendarOut"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description future_change_scheduled, overlapping_validity */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     move_unit: {
         parameters: {
             query?: never;
@@ -1219,6 +2185,1117 @@ export interface operations {
                 };
             };
             /** @description hierarchy_cycle, future_change_scheduled, overlapping_validity */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                /** @description Solo versiones de esa unidad (coincidencia directa). */
+                unit_id?: string;
+                /** @description Versiones cuyo periodo incluye algún día en `[from, to]` (ambos inclusivos). */
+                from?: string;
+                to?: string;
+                /** @description `draft`, `in_review`, `published`, `superseded`, `discarded`. */
+                status?: string;
+                /** @description `plan` o `scenario`. */
+                kind?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateVersion"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionDetail"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    coverage: {
+        parameters: {
+            query: {
+                /** @description Día dentro del periodo. */
+                date: string;
+                /** @description Tamaño del bloque en minutos (por defecto 30); debe dividir la ventana de apertura. */
+                block_minutes?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageOut"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscardBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionOut"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description version_not_editable, revision_conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    export_csv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV UTF-8 con BOM, separador `;` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    findings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingsOut"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftResult"];
+                };
+            };
+            /** @description validation_failed (con `findings`), validation_error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description version_not_editable, shift_overlap */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    bulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+            /** @description validation_error (límites, fechas), validation_failed (plantilla) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description version_not_editable, shift_overlap */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+                /** @description Identificador del turno */
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShiftBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftResult"];
+                };
+            };
+            /** @description validation_failed (con `findings`), validation_error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description revision_conflict, version_not_editable, shift_overlap */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query: {
+                /** @description Revisión del turno que se va a borrar. */
+                revision: number;
+                reason?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Identificador de la versión */
+                id: string;
+                /** @description Identificador del turno */
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Turno borrado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description revision_conflict, version_not_editable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Activity"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateActivity"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Activity"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description duplicate_code */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la actividad */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchActivity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Activity"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description revision_conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendar"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCalendar"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendar"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description duplicate_code */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del calendario */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchCalendar"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calendar"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description revision_conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftTemplate"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTemplate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftTemplate"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description duplicate_code */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador de la plantilla */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchTemplate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftTemplate"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description revision_conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkProfile"][];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorkProfile"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkProfile"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description duplicate_code */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identificador del perfil */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchWorkProfile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkProfile"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description revision_conflict */
             409: {
                 headers: {
                     [name: string]: unknown;

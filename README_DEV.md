@@ -16,6 +16,6 @@ scripts/dev.sh          # 3. migraciones + seed de 900 personas (si la BD está 
 ## Verificación
 
 - `scripts/check.sh`: fmt, clippy, tests Rust, cargo-deny, tipos generados al día, typecheck, lint, formato, tests y build del frontend, licencias de producción y búsqueda de secretos. Requiere `cargo-deny` (`cargo install cargo-deny --locked`).
-- `scripts/e2e.sh`: pruebas Playwright contra el servidor real con el seed de 900 personas. **Muta `aquaplan_dev` y la resiembra al terminar.** No descarga navegadores: indica un Chromium existente con
+- `scripts/e2e.sh`: pruebas Playwright contra el servidor real con el seed de 900 personas. Usa la base `aquaplan_test` (la resiembra al empezar) y no toca `aquaplan_dev`; se niega a usar `aquaplan_dev` salvo `AQUAPLAN_E2E_ALLOW_DEV=1`, y aborta si el puerto está ocupado. Rendimiento de horarios: `scripts/perf-schedules.sh` (con `AQUAPLAN_PORT` libre). No descarga navegadores: indica un Chromium existente con
   `AQUAPLAN_CHROMIUM=~/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell scripts/e2e.sh`.
 - Tipos de la API: tras cambiar el contrato, `cargo run -q -p aquaplan-server --bin export-openapi > contracts/openapi.json` y `(cd frontend && npm run gen:api)`.

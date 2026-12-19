@@ -8,11 +8,8 @@ import { dayLabel } from './time';
 import type { BulkResult, OnExisting, Shift, ShiftTemplate } from './types';
 
 const SKIP_REASON: Record<string, string> = {
-  existing_shift: 'ya tenía turno',
   shift_exists: 'ya tenía turno',
   employee_not_in_unit: 'la persona no pertenece a la unidad en esa fecha',
-  date_outside_period: 'fecha fuera del periodo',
-  shift_overlap: 'solapa con otro turno',
 };
 const skipReason = (code: string) => SKIP_REASON[code] ?? `motivo: ${code}`;
 

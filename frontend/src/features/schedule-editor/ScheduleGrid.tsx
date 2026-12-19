@@ -1,10 +1,10 @@
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
 import type { Range } from '@tanstack/react-virtual';
-import { AlertTriangle, OctagonAlert } from 'lucide-react';
+import { AlertTriangle, Building2, Laptop, Minus, OctagonAlert } from 'lucide-react';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { cn } from '../../shared/lib/cn';
-import { activityAbbr, activityStyle } from './activityStyle';
+import { activityStyle } from './activityStyle';
 import { cellKey, describeCell } from './cells';
 import { dayLabel, hhmm, toMin } from './time';
 import type { Activity, Finding, ScheduleEmployee, Shift } from './types';
@@ -43,23 +43,20 @@ const ShiftCell = memo(function ShiftCell({
   findings: Finding[] | undefined;
   acts: ReadonlyMap<string, Activity>;
 }) {
-  if (!shift)
-    return (
-      <span className="text-muted text-xs" aria-hidden="true">
-        —
-      </span>
-    );
+  if (!shift) return <Minus aria-hidden="true" className="size-3 text-muted" />;
   const s0 = toMin(shift.start_time);
   const span = Math.max(1, toMin(shift.end_time) - s0);
   const hasErr = findings?.some((f) => f.severity === 'error');
   return (
     <div className="flex w-full flex-col gap-0.5" aria-hidden="true">
       <div className="flex items-center justify-between text-xs leading-none">
-        <span className="font-medium">
-          {hhmm(shift.start_time)}–{hhmm(shift.end_time)}
-        </span>
+        <span className="font-medium">{`${hhmm(shift.start_time)}-${hhmm(shift.end_time)}`}</span>
         <span className="flex items-center gap-0.5 text-muted">
-          {shift.modality === 'remote' ? 'R' : 'P'}
+          {shift.modality === 'remote' ? (
+            <Laptop className="size-3.5" />
+          ) : (
+            <Building2 className="size-3.5" />
+          )}
           {findings && findings.length > 0 ? (
             hasErr ? (
               <OctagonAlert className="size-3.5 text-danger-text" />
@@ -80,9 +77,7 @@ const ShiftCell = memo(function ShiftCell({
               ...activityStyle(acts.get(a.activity_id)),
             }}
             title={acts.get(a.activity_id)?.name}
-          >
-            <span className="sr-only">{activityAbbr(acts.get(a.activity_id))}</span>
-          </span>
+          ></span>
         ))}
       </div>
     </div>
@@ -102,9 +97,13 @@ export function ScheduleGrid(props: ScheduleGridProps) {
   const rowExtractor = useCallback(
     (range: Range) => {
       const base = defaultRangeExtractor(range);
-      return base.includes(active.row) ? base : [...base, active.row].sort((a, b) => a - b);
+      const r = active.row;
+      // Acotado: tras filtrar, `active.row` puede quedar fuera de la lista.
+      return r < 0 || r >= employees.length || base.includes(r)
+        ? base
+        : [...base, r].sort((a, b) => a - b);
     },
-    [active.row],
+    [active.row, employees.length],
   );
   const colExtractor = useCallback(
     (range: Range) => {
@@ -383,6 +382,11 @@ export function ScheduleGrid(props: ScheduleGridProps) {
                     {emp.display_name}
                     {emp.is_supervisor ? <span className="text-muted"> (sup.)</span> : null}
                   </span>
+                  {!emp.in_unit ? (
+                    <span className="shrink-0 rounded-sm border border-warning-text px-1 text-[10px] text-warning-text">
+                      fuera de unidad
+                    </span>
+                  ) : null}
                 </div>
                 {colItems.map((c) => {
                   const date = dates[c.index] as string;

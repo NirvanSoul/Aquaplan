@@ -193,26 +193,44 @@ describe('editor lateral', () => {
     await waitFor(() => expect(screen.queryByText(/Otra persona modificó este turno/)).toBeNull());
   });
 
-  it('400 validation_failed: muestra los mensajes por campo', async () => {
+  it('400 validation_failed: muestra los hallazgos de details.findings', async () => {
     const user = userEvent.setup();
     setup(3, {
       failNext: {
         status: 400,
         code: 'validation_failed',
         message: 'Validación',
-        fields: [
+        findings: [
           {
-            code: 'activity_overlap',
-            field: 'activities[1]',
-            message: 'Las actividades se solapan',
+            code: 'outside_opening_hours',
+            severity: 'error',
+            message: 'Fuera del horario de apertura',
           },
+          { code: 'no_work_profile', severity: 'warning', message: 'Sin perfil de jornada' },
         ],
       },
     });
     const dlg = await openFirstCell(user);
     await user.click(within(dlg).getByRole('button', { name: 'Guardar turno' }));
-    expect(await within(dlg).findByText(/rechazó el turno por validación/)).toBeInTheDocument();
-    expect(within(dlg).getByText(/Las actividades se solapan/)).toBeInTheDocument();
+    expect(await within(dlg).findByText(/rechazó el turno por las reglas/)).toBeInTheDocument();
+    expect(within(dlg).getByText(/Fuera del horario de apertura/)).toBeInTheDocument();
+    expect(within(dlg).getByText(/Sin perfil de jornada/)).toBeInTheDocument();
+  });
+
+  it('400 validation_error: muestra los mensajes por campo', async () => {
+    const user = userEvent.setup();
+    setup(3, {
+      failNext: {
+        status: 400,
+        code: 'validation_error',
+        message: 'Datos',
+        fields: [{ code: 'invalid', field: 'note', message: 'Nota demasiado larga' }],
+      },
+    });
+    const dlg = await openFirstCell(user);
+    await user.click(within(dlg).getByRole('button', { name: 'Guardar turno' }));
+    expect(await within(dlg).findByText(/Datos del turno no válidos/)).toBeInTheDocument();
+    expect(within(dlg).getByText(/Nota demasiado larga/)).toBeInTheDocument();
   });
 
   it('muestra hallazgos del servidor del turno con icono y texto', async () => {
@@ -232,6 +250,10 @@ describe('editor lateral', () => {
     expect(within(dlg).getByRole('region', { name: 'Hallazgos del turno' })).toHaveTextContent(
       'Aviso: Almuerzo distinto',
     );
+  });
+
+  it('validateLocal rechaza 24:00', () => {
+    expect(validateLocal('09:00', '24:00', '', []).join(' ')).toMatch(/24:00/);
   });
 
   it('validateLocal detecta actividades fuera del turno y solapadas', () => {
@@ -294,6 +316,66 @@ describe('edición en bloque', () => {
     const res = await screen.findByRole('dialog', { name: 'Resultado de la edición en bloque' });
     expect(res).toHaveTextContent('Creados: 2');
     expect(res).toHaveTextContent('ya tenía turno');
+  });
+});
+
+describe('contrato real: work_date e in_unit', () => {
+  it('un hallazgo sin shift_id se coloca en la celda con work_date', async () => {
+    setup(3, {
+      findings: [
+        {
+          code: 'shift_overlap',
+          severity: 'error',
+          message: 'Solape',
+          employee_id: 'emp-0002',
+          work_date: '2026-12-23',
+        },
+      ],
+    });
+    expect(
+      await screen.findByRole('gridcell', {
+        name: /Persona 0002, miércoles 23\/12\/2026.*Hallazgos: 1 error/,
+      }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('regresiones QA', () => {
+  it('QA-S2-01: filtrar mientras hay celda activa lejana y hacer clic no rompe la rejilla', async () => {
+    const user = userEvent.setup();
+    setup(40);
+    const far = await screen.findByRole('gridcell', { name: /Persona 0020, lunes/ });
+    await user.click(far);
+    await user.type(screen.getByLabelText('Buscar persona'), 'Persona 0002');
+    await waitFor(() =>
+      expect(screen.getByRole('grid', { name: /Rejilla/ })).toHaveAttribute('aria-rowcount', '2'),
+    );
+    await user.click(await screen.findByRole('gridcell', { name: /Persona 0002, martes/ }));
+    expect(screen.getByRole('grid', { name: /Rejilla/ })).toBeInTheDocument();
+  });
+
+  it('A11Y-1: el nombre accesible de la celda contiene el texto visible', async () => {
+    setup(3);
+    const cell = await screen.findByRole('gridcell', { name: /Persona 0001, lunes/ });
+    const visible = cell.textContent?.trim() ?? '';
+    expect(visible).toBe('08:30-17:30');
+    expect(cell.getAttribute('aria-label')).toContain(visible);
+  });
+
+  it('PERF-2: con 6000 hallazgos el panel solo pinta los visibles', async () => {
+    const findings = Array.from({ length: 6000 }, (_, i) => ({
+      code: 'meal_minutes_mismatch',
+      severity: (i % 2 ? 'error' : 'warning') as 'error' | 'warning',
+      message: `Hallazgo ${i}`,
+      employee_id: 'emp-0001',
+      work_date: '2026-12-21',
+    }));
+    setup(5, { findings });
+    const panel = await screen.findByRole('complementary', { name: 'Hallazgos de la versión' });
+    await waitFor(() => expect(within(panel).getByText('Hallazgos')).toBeInTheDocument());
+    await waitFor(() => expect(within(panel).getAllByRole('button').length).toBeGreaterThan(0));
+    expect(within(panel).getAllByRole('button').length).toBeLessThan(60);
+    expect(panel).toHaveTextContent('(6000)');
   });
 });
 

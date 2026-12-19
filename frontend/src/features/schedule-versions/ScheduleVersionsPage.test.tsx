@@ -119,9 +119,14 @@ describe('ScheduleVersionsPage', () => {
     m.createSchedule.mockResolvedValue({
       version: { ...mockVersions[0]!, id: 'new1', label: 'Semana 1' },
       skipped: [
-        { employee_id: 'e1', code: 'employee_not_in_unit' },
-        { employee_id: 'e2', code: 'employee_not_in_unit' },
-        { employee_id: 'e3', work_date: '2027-01-09', code: 'date_outside_period' },
+        { employee_id: 'e1', employee_name: 'Ana (demo)', code: 'employee_not_in_unit' },
+        { employee_id: 'e2', employee_name: 'Beto (demo)', code: 'employee_not_in_unit' },
+        {
+          employee_id: 'e3',
+          employee_name: 'Cris (demo)',
+          work_date: '2027-01-09',
+          code: 'date_outside_period',
+        },
       ],
     });
     renderPage(meWith('schedule.read', 'schedule.write'));

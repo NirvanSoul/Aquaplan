@@ -8,6 +8,7 @@ pub mod identity;
 pub mod openapi;
 pub mod organization;
 pub mod platform;
+pub mod scheduling;
 pub mod workforce;
 
 use axum::{Router, middleware};
@@ -24,6 +25,7 @@ pub fn api_router(state: &AppState) -> Router<AppState> {
         .merge(audit::router())
         .merge(organization::router())
         .merge(workforce::router())
+        .merge(scheduling::router())
 }
 
 /// Aplicación completa: API bajo `/api/v1`, 404 JSON en `/api/*`, SPA fuera de `/api`.

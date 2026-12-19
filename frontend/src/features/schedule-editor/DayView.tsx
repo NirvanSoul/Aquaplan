@@ -5,7 +5,7 @@ import type { KeyboardEvent } from 'react';
 import { activityAbbr, activityStyle } from './activityStyle';
 import { cellKey, describeCell } from './cells';
 import { dayLabelLong, hhmm, toMin } from './time';
-import type { Activity, CoverageBlock, Finding, ScheduleEmployee, Shift } from './types';
+import type { Activity, Coverage, CoverageBlock, Finding, ScheduleEmployee, Shift } from './types';
 
 const ROW_H = 32;
 const HEAD_H = 28;
@@ -28,7 +28,7 @@ export function DayView({
   shiftsByCell: ReadonlyMap<string, Shift>;
   findingsByCell: ReadonlyMap<string, Finding[]>;
   activities: ReadonlyMap<string, Activity>;
-  coverage: CoverageBlock[] | undefined;
+  coverage: Coverage | undefined;
   coverageState: 'loading' | 'error' | 'ok';
   onOpen: (employeeId: string, date: string) => void;
 }) {
@@ -36,7 +36,7 @@ export function DayView({
   const rootRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const pending = useRef(false);
-  const blocks = coverage ?? [];
+  const blocks = coverage?.blocks ?? [];
   const t0 = blocks.length ? toMin((blocks[0] as CoverageBlock).start) : 0;
   const t1 = blocks.length ? toMin((blocks[blocks.length - 1] as CoverageBlock).end) : 0;
   const pxPerMin = blocks.length ? (blocks.length * BLOCK_W) / Math.max(1, t1 - t0) : 0;
@@ -219,6 +219,11 @@ export function DayView({
                     style={{ width: NAME_W, height: r.size }}
                   >
                     <span className="truncate">{emp.display_name}</span>
+                    {!emp.in_unit ? (
+                      <span className="shrink-0 rounded-sm border border-warning-text px-1 text-[10px] text-warning-text">
+                        fuera de unidad
+                      </span>
+                    ) : null}
                     {fs?.length ? (
                       hasErr ? (
                         <OctagonAlert

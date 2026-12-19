@@ -1,8 +1,6 @@
 /** Datos SINTÉTICOS para pruebas y desarrollo sin backend. No son política real de AquaService. */
 import type { Activity, Calendar, ShiftTemplate, WorkProfile } from './types';
 
-const ts = '2026-12-01T09:00:00Z';
-
 export const mockActivities: Activity[] = [
   {
     id: 'a1',
@@ -14,7 +12,6 @@ export const mockActivities: Activity[] = [
     color_token: 'sky-text',
     active: true,
     revision: 1,
-    created_at: ts,
   },
   {
     id: 'a2',
@@ -26,7 +23,6 @@ export const mockActivities: Activity[] = [
     color_token: 'warning-text',
     active: true,
     revision: 3,
-    created_at: ts,
   },
   {
     id: 'a3',
@@ -38,7 +34,6 @@ export const mockActivities: Activity[] = [
     color_token: 'muted',
     active: true,
     revision: 1,
-    created_at: ts,
   },
   {
     id: 'a4',
@@ -50,7 +45,6 @@ export const mockActivities: Activity[] = [
     color_token: 'primary',
     active: false,
     revision: 2,
-    created_at: ts,
   },
 ];
 
@@ -64,7 +58,6 @@ export const mockProfiles: WorkProfile[] = [
     break_minutes: 0,
     active: true,
     revision: 1,
-    created_at: ts,
   },
   {
     id: 'p2',
@@ -75,7 +68,6 @@ export const mockProfiles: WorkProfile[] = [
     break_minutes: 15,
     active: true,
     revision: 1,
-    created_at: ts,
   },
 ];
 
@@ -90,11 +82,11 @@ export const mockTemplates: ShiftTemplate[] = [
     modality: 'onsite',
     active: true,
     revision: 1,
-    created_at: ts,
+
     activities: [
-      { activity_id: 'a1', start_time: '08:30', end_time: '12:30' },
-      { activity_id: 'a3', start_time: '12:30', end_time: '13:30' },
-      { activity_id: 'a1', start_time: '13:30', end_time: '17:30' },
+      { id: 'ta1', activity_id: 'a1', start_time: '08:30', end_time: '12:30' },
+      { id: 'ta2', activity_id: 'a3', start_time: '12:30', end_time: '13:30' },
+      { id: 'ta3', activity_id: 'a1', start_time: '13:30', end_time: '17:30' },
     ],
   },
   {
@@ -107,7 +99,7 @@ export const mockTemplates: ShiftTemplate[] = [
     modality: null,
     active: true,
     revision: 1,
-    created_at: ts,
+
     activities: [],
   },
 ];
@@ -119,8 +111,14 @@ export const mockCalendars: Calendar[] = [
     name: 'Calendario general (demo)',
     timezone: 'Europe/Madrid',
     revision: 2,
-    created_at: ts,
-    hours: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, opens_at: '08:30', closes_at: '18:30' })),
+
+    hours: [1, 2, 3, 4, 5].map((weekday) => ({
+      weekday,
+      opens_at: '08:30',
+      closes_at: '18:30',
+      valid_from: '2026-01-01',
+      valid_to: null,
+    })),
     exceptions: [
       {
         on_date: '2026-12-25',

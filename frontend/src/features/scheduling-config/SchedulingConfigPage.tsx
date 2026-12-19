@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Banner } from '../../shared/ui';
-import { hasPermission, useMe } from '../auth/useMe';
+import { hasGlobalPermission, useMe } from '../auth/useMe';
 import { ActivitiesTab } from './ActivitiesTab';
 import { CalendarsTab } from './CalendarsTab';
 import { ProfilesTab } from './ProfilesTab';
@@ -16,7 +16,7 @@ const TABS = [
 
 export function SchedulingConfigPage() {
   const me = useMe();
-  const canWrite = hasPermission(me.data, 'catalog.write');
+  const canWrite = hasGlobalPermission(me.data, 'catalog.write');
   const [active, setActive] = useState<(typeof TABS)[number]['id']>('activities');
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 

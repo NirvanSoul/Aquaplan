@@ -179,7 +179,7 @@ impl Modify for SessionCookie {
     info(
         title = "AquaPlan API",
         version = "1.0.0",
-        description = "API v1 de AquaPlan (Sprint 1). Datos sintéticos. Todas las rutas cuelgan de /api/v1; las mutaciones exigen la cabecera X-AquaPlan-Request: 1."
+        description = "API v1 de AquaPlan (Sprints 1-2). Datos sintéticos. Todas las rutas cuelgan de /api/v1; las mutaciones exigen la cabecera X-AquaPlan-Request: 1."
     ),
     paths(
         docs::health, docs::demo_users, docs::demo_login, docs::logout, docs::me, docs::audit,
@@ -193,9 +193,17 @@ impl Modify for SessionCookie {
 )]
 pub struct ApiDoc;
 
+/// Documento completo: S1 + horarios (S2) + catálogos de planificación (S2).
+pub fn full_openapi() -> utoipa::openapi::OpenApi {
+    let mut doc = ApiDoc::openapi();
+    doc.merge(crate::scheduling::SchedulingApi::openapi());
+    doc.merge(crate::scheduling::catalog::CatalogApi::openapi());
+    doc
+}
+
 /// JSON del contrato (determinista) con salto de línea final.
 pub fn contract_json() -> String {
-    let mut s = ApiDoc::openapi()
+    let mut s = full_openapi()
         .to_pretty_json()
         .unwrap_or_else(|e| panic!("no se pudo serializar OpenAPI: {e}"));
     s.push('\n');

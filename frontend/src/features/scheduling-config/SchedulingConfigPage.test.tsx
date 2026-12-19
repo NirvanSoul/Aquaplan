@@ -214,6 +214,44 @@ describe('SchedulingConfigPage', () => {
     expect(body.hours).toHaveLength(6);
   });
 
+  it('perfiles: el descanso se etiqueta como informativo', async () => {
+    const user = userEvent.setup();
+    renderPage(WRITE);
+    await user.click(screen.getByRole('tab', { name: 'Perfiles de jornada' }));
+    await screen.findByRole('table', { name: 'Perfiles de jornada' });
+    await user.click(screen.getByRole('button', { name: 'Nuevo perfil' }));
+    expect(screen.getByLabelText('Descanso (informativo, lo toma el gestor)')).toBeInTheDocument();
+  });
+
+  it('calendarios: el histórico de horas es de solo lectura y no se reenvía', async () => {
+    const user = userEvent.setup();
+    const cal = {
+      ...mockCalendars[0]!,
+      hours: [
+        ...mockCalendars[0]!.hours,
+        {
+          weekday: 1,
+          opens_at: '09:00',
+          closes_at: '17:00',
+          valid_from: '2025-01-01',
+          valid_to: '2026-01-01',
+        },
+      ],
+    };
+    m.listCalendars.mockResolvedValue([cal]);
+    m.updateCalendar.mockResolvedValue(cal);
+    renderPage(WRITE);
+    await user.click(screen.getByRole('tab', { name: 'Calendarios' }));
+    await screen.findByRole('table', { name: 'Calendarios' });
+    await user.click(screen.getByRole('button', { name: /^Editar Calendario general/ }));
+    expect(screen.getByText('Histórico de horas (solo lectura)')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Vigente desde')).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText('Nombre'), ' x');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(m.updateCalendar).toHaveBeenCalledTimes(1));
+    expect(m.updateCalendar.mock.calls[0]![1].hours).toBeUndefined();
+  });
+
   it('pestañas navegables con flechas', async () => {
     const user = userEvent.setup();
     renderPage(WRITE);

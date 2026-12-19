@@ -332,8 +332,8 @@ export function TemplatesTab({ canWrite }: { canWrite: boolean }) {
                 <TD>
                   {t.start_time}–{t.end_time}
                 </TD>
-                <TD>{profileName(t.work_profile_id)}</TD>
-                <TD>{t.modality ? MODALITY_LABELS[t.modality] : '—'}</TD>
+                <TD>{profileName(t.work_profile_id ?? null)}</TD>
+                <TD>{t.modality ? (MODALITY_LABELS[t.modality] ?? t.modality) : '—'}</TD>
                 <TD>{t.activities.length}</TD>
                 <TD>
                   <Badge tone={t.active ? 'success' : 'neutral'}>

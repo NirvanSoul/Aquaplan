@@ -132,7 +132,7 @@ function ProfileEditor({
           error={show(e.meal) ?? server.byField.meal_minutes}
         />
         <MinutesField
-          label="Minutos de descanso"
+          label="Descanso (informativo, lo toma el gestor)"
           value={brk}
           onChange={setBrk}
           error={show(e.brk) ?? server.byField.break_minutes}
@@ -181,7 +181,7 @@ export function ProfilesTab({ canWrite }: { canWrite: boolean }) {
               <TH>Nombre</TH>
               <TH>Retribuidos</TH>
               <TH>Almuerzo</TH>
-              <TH>Descanso</TH>
+              <TH>Descanso (informativo)</TH>
               <TH>Estado</TH>
               <TH>
                 <span className="sr-only">Acciones</span>

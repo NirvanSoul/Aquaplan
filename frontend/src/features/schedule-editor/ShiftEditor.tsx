@@ -34,6 +34,10 @@ export function validateLocal(
   rows: Pick<Row, 'activity_id' | 'start_time' | 'end_time'>[],
 ): string[] {
   const errs: string[] = [];
+  if (
+    [start, end, ...rows.flatMap((r) => [r.start_time, r.end_time])].some((t) => toMin(t) >= 1440)
+  )
+    errs.push('La hora 24:00 no es válida: usa 23:59 como máximo.');
   const s = toMin(start);
   const e = toMin(end);
   if (!(e > s)) errs.push('La hora de fin debe ser posterior a la de inicio.');
@@ -131,6 +135,8 @@ function ShiftForm({
   const apiErr = save.error instanceof ApiError ? save.error : null;
   const conflict = apiErr?.code === 'revision_conflict';
   const invalid = apiErr?.code === 'validation_failed';
+  const rawFindings = apiErr?.details.findings;
+  const serverFindings: Finding[] = Array.isArray(rawFindings) ? (rawFindings as Finding[]) : [];
 
   const applyTemplate = () => {
     const t = templates.find((x) => x.id === tplPick);
@@ -196,17 +202,19 @@ function ShiftForm({
         <Banner tone="danger">
           <p className="font-medium">
             {invalid
-              ? 'El servidor rechazó el turno por validación.'
-              : describeMutationError(apiErr)}
+              ? 'El servidor rechazó el turno por las reglas de validación.'
+              : apiErr.code === 'validation_error'
+                ? 'Datos del turno no válidos.'
+                : describeMutationError(apiErr)}
           </p>
-          {invalid ? (
+          {invalid ? <FindingList findings={serverFindings} /> : null}
+          {apiErr.fields.length > 0 ? (
             <ul className="list-disc pl-5 text-sm">
               {apiErr.fields.map((f, i) => (
                 <li key={i}>
                   {f.field ? <code>{f.field}</code> : null} {f.message}
                 </li>
               ))}
-              {apiErr.fields.length === 0 ? <li>{apiErr.message}</li> : null}
             </ul>
           ) : null}
         </Banner>

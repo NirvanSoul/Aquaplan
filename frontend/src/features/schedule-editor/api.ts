@@ -4,7 +4,7 @@ import type {
   Activity,
   BulkBody,
   BulkResult,
-  CoverageBlock,
+  Coverage,
   FindingsResponse,
   ScheduleDetail,
   ShiftBody,
@@ -23,12 +23,11 @@ export async function getCoverage(
   date: string,
   blockMinutes = 30,
   signal?: AbortSignal,
-): Promise<CoverageBlock[]> {
-  const res = await apiRequest<CoverageBlock[] | { blocks: CoverageBlock[] }>(
-    `/schedules/${id}/coverage`,
-    { query: { date, block_minutes: blockMinutes }, signal },
-  );
-  return Array.isArray(res) ? res : (res.blocks ?? []);
+): Promise<Coverage> {
+  return apiRequest<Coverage>(`/schedules/${id}/coverage`, {
+    query: { date, block_minutes: blockMinutes },
+    signal,
+  });
 }
 export const listActivities = (signal?: AbortSignal) =>
   apiRequest<Activity[]>('/scheduling/activities', { signal });

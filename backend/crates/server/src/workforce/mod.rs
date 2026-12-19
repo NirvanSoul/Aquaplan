@@ -4,11 +4,8 @@
 //! vigente en `at`. El filtro por ámbito se aplica en SQL (una consulta con
 //! joins, sin N+1).
 
-use axum::{
-    Json, Router,
-    extract::{Path, State},
-    routing::get,
-};
+use crate::platform::request::ApiPath as Path;
+use axum::{Json, Router, extract::State, routing::get};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use time::Date;

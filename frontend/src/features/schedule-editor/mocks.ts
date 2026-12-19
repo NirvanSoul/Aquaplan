@@ -2,6 +2,7 @@ import { addDays, daysBetween, fmtMin, toMin } from './time';
 import type {
   Activity,
   BulkBody,
+  Coverage,
   CoverageBlock,
   Finding,
   ScheduleDetail,
@@ -41,9 +42,9 @@ export const MOCK_TEMPLATES: ShiftTemplate[] = [
     active: true,
     revision: 1,
     activities: [
-      { activity_id: 'act-calls', start_time: '08:30', end_time: '12:30' },
-      { activity_id: 'act-meal', start_time: '12:30', end_time: '13:30' },
-      { activity_id: 'act-calls', start_time: '13:30', end_time: '17:30' },
+      { id: 'ta-1', activity_id: 'act-calls', start_time: '08:30', end_time: '12:30' },
+      { id: 'ta-2', activity_id: 'act-meal', start_time: '12:30', end_time: '13:30' },
+      { id: 'ta-3', activity_id: 'act-calls', start_time: '13:30', end_time: '17:30' },
     ],
   },
   {
@@ -57,9 +58,9 @@ export const MOCK_TEMPLATES: ShiftTemplate[] = [
     active: true,
     revision: 1,
     activities: [
-      { activity_id: 'act-calls', start_time: '08:30', end_time: '11:00' },
-      { activity_id: 'act-break', start_time: '11:00', end_time: '11:15' },
-      { activity_id: 'act-calls', start_time: '11:15', end_time: '14:30' },
+      { id: 'ta-4', activity_id: 'act-calls', start_time: '08:30', end_time: '11:00' },
+      { id: 'ta-5', activity_id: 'act-break', start_time: '11:00', end_time: '11:15' },
+      { id: 'ta-6', activity_id: 'act-calls', start_time: '11:15', end_time: '14:30' },
     ],
   },
 ];
@@ -75,6 +76,7 @@ export function makeMockSchedule(
     display_name: `Persona ${String(i + 1).padStart(4, '0')}`,
     team: { id: `team-${Math.floor(i / 25) + 1}`, name: `Equipo ${Math.floor(i / 25) + 1}` },
     is_supervisor: i % 25 === 0,
+    in_unit: true,
     work_profile: null,
   }));
   const shifts: Shift[] = [];
@@ -93,7 +95,7 @@ export function makeMockSchedule(
         note: null,
         template_id: tpl.id,
         revision: 1,
-        activities: tpl.activities.map((a, k) => ({ id: `a-${e.id}-${d}-${k}`, ...a })),
+        activities: tpl.activities.map((a, k) => ({ ...a, id: `a-${e.id}-${d}-${k}` })),
       });
     });
   });
@@ -117,7 +119,7 @@ export function makeMockSchedule(
   };
 }
 
-export function mockCoverage(detail: ScheduleDetail, date: string): CoverageBlock[] {
+export function mockCoverage(detail: ScheduleDetail, date: string): Coverage {
   const blocks: CoverageBlock[] = [];
   for (let m = 8 * 60 + 30; m < 18 * 60 + 30; m += 30) {
     let cap = 0;
@@ -140,8 +142,18 @@ export function mockCoverage(detail: ScheduleDetail, date: string): CoverageBloc
       partial_count: partial,
     });
   }
-  return blocks;
+  return {
+    date,
+    opening: { start: '08:30', end: '18:30' },
+    block_minutes: 30,
+    blocks,
+  };
 }
+
+const withIds = (
+  acts: { activity_id: string; start_time: string; end_time: string }[],
+  p: string,
+) => acts.map((a, i) => ({ ...a, id: `${p}-${i}` }));
 
 export interface MockServerOptions {
   /** Fuerza respuestas de error para la siguiente mutación PUT/POST/DELETE. */
@@ -207,7 +219,7 @@ export function createMockServer(detail: ScheduleDetail, options: MockServerOpti
         note: b.note ?? null,
         template_id: b.template_id ?? null,
         revision: 1,
-        activities: b.activities,
+        activities: withIds(b.activities, `n${state.detail.shifts.length}`),
       };
       state.detail = { ...state.detail, shifts: [...state.detail.shifts, shift] };
       return json({ shift, findings: [] }, 201);
@@ -218,7 +230,12 @@ export function createMockServer(detail: ScheduleDetail, options: MockServerOpti
       const cur = state.detail.shifts.find((s) => s.id === m[1]);
       if (!cur) return err(404, 'not_found');
       if (cur.revision !== b.revision) return err(409, 'revision_conflict');
-      const shift = { ...cur, ...b, revision: cur.revision + 1 } as Shift;
+      const shift = {
+        ...cur,
+        ...b,
+        activities: withIds(b.activities, `u${cur.revision}`),
+        revision: cur.revision + 1,
+      } as Shift;
       state.detail = {
         ...state.detail,
         shifts: state.detail.shifts.map((s) => (s.id === cur.id ? shift : s)),
@@ -246,7 +263,7 @@ export function createMockServer(detail: ScheduleDetail, options: MockServerOpti
         for (const d of b.dates) {
           const ex = shifts.find((s) => s.employee_id === e && s.work_date === d);
           if (ex && b.on_existing === 'skip') {
-            skipped.push({ employee_id: e, work_date: d, code: 'existing_shift' });
+            skipped.push({ employee_id: e, work_date: d, code: 'shift_exists' });
             continue;
           }
           shifts = shifts.filter((s) => s !== ex);

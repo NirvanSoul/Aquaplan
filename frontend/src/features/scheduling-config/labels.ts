@@ -1,6 +1,4 @@
-import type { ActivityKind, Modality } from './types';
-
-export const KIND_LABELS: Record<ActivityKind, string> = {
+export const KIND_LABELS: Record<string, string> = {
   work: 'Trabajo',
   break: 'Descanso',
   meal: 'Almuerzo',
@@ -8,7 +6,7 @@ export const KIND_LABELS: Record<ActivityKind, string> = {
   meeting: 'Reunión',
   other: 'Otra',
 };
-export const MODALITY_LABELS: Record<Modality, string> = {
+export const MODALITY_LABELS: Record<string, string> = {
   onsite: 'Presencial',
   remote: 'Remoto',
 };

@@ -3,13 +3,18 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, EmptyState, ErrorState, Input, LoadingState } from '../../shared/ui';
 import { Table, TBody, TD, TH, THead, TR } from '../../shared/ui';
-import { formatDate, todayIso } from '../../shared/lib/dates';
+import { formatDate, formatValidity, todayIso } from '../../shared/lib/dates';
 import { createCalendar, KEYS, listCalendars, updateCalendar } from './api';
 import { Checkbox, EditorPanel, Field, ReasonField, SaveError, serverFieldErrors } from './form';
 import { WEEKDAYS } from './labels';
 import { ListHeader } from './ListHeader';
 import { toMinutes } from './time';
-import type { Calendar, CalendarException, CalendarHour } from './types';
+import type {
+  Calendar,
+  CalendarException,
+  CalendarHourInput as CalendarHour,
+  CalendarHourRow,
+} from './types';
 
 const FIELDS = new Set(['code', 'name', 'timezone', 'effective_from']);
 const HOURS_RE = /^hours\[(\d+)\]/;
@@ -27,6 +32,13 @@ interface ExcRow {
   opens: string;
   closes: string;
   note: string;
+}
+
+/** Filas vigentes (sin fin de vigencia) en forma de entrada; el resto es histórico de solo lectura. */
+function currentHours(rows: CalendarHourRow[]): CalendarHour[] {
+  return rows
+    .filter((h) => !h.valid_to)
+    .map((h) => ({ weekday: h.weekday, opens_at: h.opens_at, closes_at: h.closes_at }));
 }
 
 function initialDays(hours: CalendarHour[]): DayState[] {
@@ -53,7 +65,7 @@ function CalendarEditor({
   onClose: () => void;
 }) {
   const qc = useQueryClient();
-  const originalHours = sortHours(item?.hours ?? []);
+  const originalHours = sortHours(currentHours(item?.hours ?? []));
   const [code, setCode] = useState(item?.code ?? '');
   const [name, setName] = useState(item?.name ?? '');
   const [tz, setTz] = useState(item?.timezone ?? '');
@@ -73,6 +85,7 @@ function CalendarEditor({
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
 
+  const historyRows = (item?.hours ?? []).filter((h) => !!h.valid_to);
   const hours = daysToHours(days);
   const hoursChanged = !item || !sameHours(hours, originalHours);
 
@@ -248,6 +261,22 @@ function CalendarEditor({
         ) : null}
       </fieldset>
 
+      {historyRows.length > 0 ? (
+        <details className="rounded-md border border-border p-3">
+          <summary className="cursor-pointer text-sm font-semibold">
+            Histórico de horas (solo lectura)
+          </summary>
+          <ul className="mt-2 space-y-1 text-sm">
+            {historyRows.map((h) => (
+              <li key={`${h.weekday}-${h.valid_from}`}>
+                {WEEKDAYS[h.weekday - 1]?.label ?? h.weekday} {h.opens_at}–{h.closes_at} ·{' '}
+                {formatValidity(h.valid_from, h.valid_to)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+
       <fieldset className="space-y-2 rounded-md border border-border p-3">
         <legend className="px-1 text-sm font-semibold">Excepciones por fecha</legend>
         {excs.length === 0 ? <p className="text-sm text-muted">Sin excepciones.</p> : null}
@@ -347,7 +376,8 @@ function CalendarEditor({
   );
 }
 
-function summarize(hours: CalendarHour[]): string {
+function summarize(rows: CalendarHourRow[]): string {
+  const hours = currentHours(rows);
   if (hours.length === 0) return 'Cerrado todos los días';
   return sortHours(hours)
     .map(

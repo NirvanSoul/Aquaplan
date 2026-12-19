@@ -86,3 +86,20 @@ impl<S: Send + Sync, T: DeserializeOwned> FromRequestParts<S> for ValidQuery<T> 
         }
     }
 }
+
+/// `Path` con rechazo en formato de error del contrato (400 `invalid_path_parameter`).
+pub struct ApiPath<T>(pub T);
+
+impl<S: Send + Sync, T: DeserializeOwned + Send> FromRequestParts<S> for ApiPath<T> {
+    type Rejection = ApiError;
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, ApiError> {
+        match axum::extract::Path::<T>::from_request_parts(parts, state).await {
+            Ok(axum::extract::Path(v)) => Ok(Self(v)),
+            Err(_) => Err(ApiError::new(
+                axum::http::StatusCode::BAD_REQUEST,
+                "invalid_path_parameter",
+                "Un parámetro de la ruta no es válido (se esperaba un identificador).",
+            )),
+        }
+    }
+}

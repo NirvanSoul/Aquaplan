@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AquaPlan API",
-    "description": "API v1 de AquaPlan (Sprint 1). Datos sintéticos. Todas las rutas cuelgan de /api/v1; las mutaciones exigen la cabecera X-AquaPlan-Request: 1.",
+    "description": "API v1 de AquaPlan (Sprints 1-2). Datos sintéticos. Todas las rutas cuelgan de /api/v1; las mutaciones exigen la cabecera X-AquaPlan-Request: 1.",
     "license": {
       "name": "LicenseRef-AquaService-Internal",
       "identifier": "LicenseRef-AquaService-Internal"
@@ -378,6 +378,90 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/employees/{id}/work-profile": {
+      "put": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "PUT /employees/{id}/work-profile",
+        "operationId": "put_employee_work_profile",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del empleado",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEmployeeWorkProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeWorkProfileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "future_change_scheduled, overlapping_validity",
             "content": {
               "application/json": {
                 "schema": {
@@ -991,6 +1075,90 @@
         ]
       }
     },
+    "/api/v1/org/units/{id}/calendar": {
+      "put": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "PUT /org/units/{id}/calendar",
+        "operationId": "put_unit_calendar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la unidad",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetUnitCalendar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitCalendarOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "future_change_scheduled, overlapping_validity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/org/units/{id}/move": {
       "post": {
         "tags": [
@@ -1074,10 +1242,1704 @@
           }
         ]
       }
+    },
+    "/api/v1/schedules": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /schedules",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "unit_id",
+            "in": "query",
+            "description": "Solo versiones de esa unidad (coincidencia directa).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Versiones cuyo periodo incluye algún día en `[from, to]` (ambos inclusivos).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "`draft`, `in_review`, `published`, `superseded`, `discarded`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "`plan` o `scenario`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VersionOut"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "POST /schedules",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /schedules/{id}",
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/coverage": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /schedules/{id}/coverage?date=&block_minutes=30",
+        "operationId": "coverage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Día dentro del periodo.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "block_minutes",
+            "in": "query",
+            "description": "Tamaño del bloque en minutos (por defecto 30); debe dividir la ventana de apertura.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/discard": {
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "POST /schedules/{id}/discard",
+        "operationId": "discard",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscardBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "version_not_editable, revision_conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/export.csv": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /schedules/{id}/export.csv",
+        "operationId": "export_csv",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV UTF-8 con BOM, separador `;`",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/findings": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /schedules/{id}/findings",
+        "operationId": "findings",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/shifts": {
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "POST /schedules/{id}/shifts",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "validation_failed (con `findings`), validation_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "version_not_editable, shift_overlap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/shifts/bulk": {
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "POST /schedules/{id}/shifts/bulk",
+        "operationId": "bulk",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "validation_error (límites, fechas), validation_failed (plantilla)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "version_not_editable, shift_overlap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/shifts/{shift_id}": {
+      "put": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "PUT /schedules/{id}/shifts/{shift_id}",
+        "operationId": "replace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shift_id",
+            "in": "path",
+            "description": "Identificador del turno",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShiftBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "validation_failed (con `findings`), validation_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict, version_not_editable, shift_overlap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "DELETE /schedules/{id}/shifts/{shift_id}?revision=",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la versión",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "shift_id",
+            "in": "path",
+            "description": "Identificador del turno",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "description": "Revisión del turno que se va a borrar.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "reason",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Turno borrado"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict, version_not_editable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/activities": {
+      "get": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "GET /scheduling/activities",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Activity"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "POST /scheduling/activities",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Activity"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "duplicate_code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/activities/{id}": {
+      "patch": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "PATCH /scheduling/activities/{id}",
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la actividad",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchActivity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Activity"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/calendars": {
+      "get": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "GET /scheduling/calendars",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Calendar"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "POST /scheduling/calendars",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCalendar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "duplicate_code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/calendars/{id}": {
+      "patch": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "PATCH /scheduling/calendars/{id}",
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del calendario",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchCalendar"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/shift-templates": {
+      "get": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "GET /scheduling/shift-templates",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShiftTemplate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "POST /scheduling/shift-templates",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftTemplate"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "duplicate_code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/shift-templates/{id}": {
+      "patch": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "PATCH /scheduling/shift-templates/{id}",
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador de la plantilla",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchTemplate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftTemplate"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/work-profiles": {
+      "get": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "GET /scheduling/work-profiles",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkProfile"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "POST /scheduling/work-profiles",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "duplicate_code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/scheduling/work-profiles/{id}": {
+      "patch": {
+        "tags": [
+          "scheduling"
+        ],
+        "summary": "PATCH /scheduling/work-profiles/{id}",
+        "operationId": "patch",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del perfil",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchWorkProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "Activity": {
+        "type": "object",
+        "description": "Actividad del catálogo (BR-09: `kind` estable separado de color y etiqueta).",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "is_paid",
+          "counts_toward_capacity",
+          "color_token",
+          "active",
+          "revision"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "color_token": {
+            "type": "string",
+            "description": "Nombre de token del sistema de diseño (no un color hexadecimal)."
+          },
+          "counts_toward_capacity": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_paid": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`work`, `break`, `meal`, `training`, `meeting` u `other`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ActivityBody": {
+        "type": "object",
+        "required": [
+          "activity_id",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "`HH:MM` (sin segundos).",
+            "example": "08:30"
+          }
+        }
+      },
+      "ActivityOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "activity_id",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "`HH:MM`.",
+            "example": "08:30"
+          }
+        }
+      },
       "ArchiveRequest": {
         "type": "object",
         "required": [
@@ -1185,6 +3047,381 @@
           }
         }
       },
+      "BlockOut": {
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "capacity_count",
+          "partial_count"
+        ],
+        "properties": {
+          "capacity_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Personas con actividad de capacidad que ocupa todo el bloque.",
+            "minimum": 0
+          },
+          "end": {
+            "type": "string",
+            "example": "09:00"
+          },
+          "partial_count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Personas con capacidad solo en parte del bloque.",
+            "minimum": 0
+          },
+          "start": {
+            "type": "string",
+            "example": "08:30"
+          }
+        }
+      },
+      "BulkBody": {
+        "type": "object",
+        "required": [
+          "template_id",
+          "employee_ids",
+          "dates",
+          "on_existing"
+        ],
+        "properties": {
+          "dates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "≤ 42 fechas dentro del periodo; empleados × fechas ≤ 10 000."
+          },
+          "employee_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "≤ 1000."
+          },
+          "on_existing": {
+            "type": "string",
+            "description": "`skip`: omite a quien ya tiene turnos ese día; `replace`: sustituye todos sus turnos del día."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BulkResult": {
+        "type": "object",
+        "required": [
+          "created",
+          "replaced",
+          "skipped"
+        ],
+        "properties": {
+          "created": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "replaced": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkSkipped"
+            }
+          }
+        }
+      },
+      "BulkSkipped": {
+        "type": "object",
+        "required": [
+          "employee_id",
+          "work_date",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "`employee_not_in_unit`, `shift_exists` o el primer código de error de validación del\nturno que se habría creado (`closed_day`, `meal_minutes_mismatch`, …)."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Calendar": {
+        "type": "object",
+        "description": "Calendario con todo su historial de horas (filtrar por `valid_from`/`valid_to`) y excepciones.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "timezone",
+          "revision",
+          "hours",
+          "exceptions"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarExceptionOut"
+            }
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarHoursOut"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        }
+      },
+      "CalendarExceptionOut": {
+        "type": "object",
+        "required": [
+          "on_date",
+          "is_closed"
+        ],
+        "properties": {
+          "closes_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_closed": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "on_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "opens_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CalendarHoursOut": {
+        "type": "object",
+        "description": "Horario de apertura de un día ISO de la semana con su vigencia.",
+        "required": [
+          "weekday",
+          "opens_at",
+          "closes_at",
+          "valid_from"
+        ],
+        "properties": {
+          "closes_at": {
+            "type": "string"
+          },
+          "opens_at": {
+            "type": "string"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Fin exclusivo; `null` = vigente sin fecha de fin."
+          },
+          "weekday": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 = lunes … 7 = domingo."
+          }
+        }
+      },
+      "CoverageOut": {
+        "type": "object",
+        "required": [
+          "date",
+          "block_minutes",
+          "blocks"
+        ],
+        "properties": {
+          "block_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockOut"
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "opening": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpeningOut",
+                "description": "`null` si el día está cerrado o la unidad no tiene calendario (entonces `blocks` = [])."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CreateActivity": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "is_paid",
+          "counts_toward_capacity",
+          "color_token"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Por defecto `true`."
+          },
+          "code": {
+            "type": "string"
+          },
+          "color_token": {
+            "type": "string"
+          },
+          "counts_toward_capacity": {
+            "type": "boolean"
+          },
+          "is_paid": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateCalendar": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "timezone"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "effective_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Vigencia de `hours`; obligatoria si `hours` no está vacío."
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExceptionInput"
+            }
+          },
+          "hours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoursInput"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Zona IANA (validada por PostgreSQL)."
+          }
+        }
+      },
+      "CreateResult": {
+        "type": "object",
+        "required": [
+          "version",
+          "skipped"
+        ],
+        "properties": {
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Skipped"
+            }
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionOut"
+          }
+        }
+      },
       "CreateTeam": {
         "type": "object",
         "required": [
@@ -1213,6 +3450,60 @@
           "valid_from": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "CreateTemplate": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateActivityInput"
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "modality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "work_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -1251,6 +3542,97 @@
           "valid_from": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "CreateVersion": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "period_start",
+          "days",
+          "kind",
+          "label"
+        ],
+        "properties": {
+          "copy_from_version_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Copia turnos y actividades de otra versión visible, desplazando las fechas."
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1..=42."
+          },
+          "kind": {
+            "type": "string",
+            "description": "`plan` o `scenario`."
+          },
+          "label": {
+            "type": "string"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CreateWorkProfile": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "paid_minutes",
+          "meal_minutes",
+          "break_minutes"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "break_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0..=1440."
+          },
+          "code": {
+            "type": "string"
+          },
+          "meal_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0..=1440."
+          },
+          "name": {
+            "type": "string"
+          },
+          "paid_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1..=1440."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -1303,6 +3685,24 @@
             "items": {
               "$ref": "#/components/schemas/DemoRole"
             }
+          }
+        }
+      },
+      "DiscardBody": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -1394,6 +3794,53 @@
           }
         }
       },
+      "EmployeeOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "is_supervisor",
+          "in_unit"
+        ],
+        "properties": {
+          "display_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "in_unit": {
+            "type": "boolean",
+            "description": "`false` para quien tiene turnos en la versión pero ningún día del periodo pertenece\na la unidad (ver hallazgo `employee_not_in_unit`)."
+          },
+          "is_supervisor": {
+            "type": "boolean"
+          },
+          "team": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NamedRef",
+                "description": "Equipo de la pertenencia principal en la unidad de la versión (última fecha del periodo\nen que pertenece); `null` si ya no pertenece a la unidad."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "work_profile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProfileRef",
+                "description": "Perfil de jornada vigente hoy (acotado al periodo); `null` si no tiene."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "EmployeePage": {
         "type": "object",
         "required": [
@@ -1412,6 +3859,35 @@
               "null"
             ],
             "description": "Cursor opaco para la página siguiente; `null` en la última."
+          }
+        }
+      },
+      "EmployeeWorkProfileOut": {
+        "type": "object",
+        "required": [
+          "employee_id",
+          "work_profile_id",
+          "valid_from"
+        ],
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "work_profile_id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -1457,6 +3933,41 @@
           }
         }
       },
+      "ExceptionInput": {
+        "type": "object",
+        "required": [
+          "on_date",
+          "is_closed"
+        ],
+        "properties": {
+          "closes_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_closed": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "on_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "opens_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Obligatorio si `is_closed = false`; prohibido si es `true`."
+          }
+        }
+      },
       "FieldErrorDoc": {
         "type": "object",
         "required": [
@@ -1473,6 +3984,70 @@
           },
           "message": {
             "type": "string"
+          }
+        }
+      },
+      "FindingDto": {
+        "type": "object",
+        "description": "Hallazgo de validación (copia serializable del dominio).",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código estable: `invalid_time_range`, `shift_overlap`, `paid_minutes_mismatch`, …"
+          },
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Campo afectado: `range`, `activities[2]`, …"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "description": "`error` (bloquea guardar) o `warning`."
+          },
+          "shift_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "work_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "FindingsOut": {
+        "type": "object",
+        "required": [
+          "findings"
+        ],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingDto"
+            }
           }
         }
       },
@@ -1514,6 +4089,27 @@
           },
           "status": {
             "type": "string"
+          }
+        }
+      },
+      "HoursInput": {
+        "type": "object",
+        "required": [
+          "weekday",
+          "opens_at",
+          "closes_at"
+        ],
+        "properties": {
+          "closes_at": {
+            "type": "string"
+          },
+          "opens_at": {
+            "type": "string"
+          },
+          "weekday": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 = lunes … 7 = domingo. Día sin fila = cerrado."
           }
         }
       },
@@ -1655,6 +4251,23 @@
           }
         }
       },
+      "OpeningOut": {
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "properties": {
+          "end": {
+            "type": "string",
+            "example": "18:30"
+          },
+          "start": {
+            "type": "string",
+            "example": "08:30"
+          }
+        }
+      },
       "OrgTeam": {
         "type": "object",
         "description": "Equipo de una unidad.",
@@ -1755,6 +4368,186 @@
           }
         }
       },
+      "PatchActivity": {
+        "type": "object",
+        "description": "El `code` no se puede editar (identidad estable).",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "color_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts_toward_capacity": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "is_paid": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PatchCalendar": {
+        "type": "object",
+        "description": "El `code` no se puede editar. `hours` cierra la vigencia de las horas actuales en\n`effective_from` y abre las nuevas desde esa fecha (no borra el pasado);\n`exceptions` reemplaza la lista completa.",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "effective_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Obligatorio si hay `hours`."
+          },
+          "exceptions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ExceptionInput"
+            }
+          },
+          "hours": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/HoursInput"
+            }
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PatchTemplate": {
+        "type": "object",
+        "description": "El `code` no se puede editar. `activities` reemplaza la lista completa.\n`work_profile_id` / `modality` aceptan `null` para quitar el valor.",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "activities": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TemplateActivityInput"
+            }
+          },
+          "end_time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start_time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "work_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "PatchUnit": {
         "type": "object",
         "required": [
@@ -1786,6 +4579,59 @@
           }
         }
       },
+      "PatchWorkProfile": {
+        "type": "object",
+        "description": "El `code` no se puede editar.",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "break_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "meal_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "PositionHistory": {
         "type": "object",
         "required": [
@@ -1815,6 +4661,533 @@
               "null"
             ],
             "format": "date"
+          }
+        }
+      },
+      "ProfileRef": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SetEmployeeWorkProfile": {
+        "type": "object",
+        "required": [
+          "work_profile_id",
+          "effective_from"
+        ],
+        "properties": {
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "work_profile_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SetUnitCalendar": {
+        "type": "object",
+        "required": [
+          "calendar_id",
+          "effective_from"
+        ],
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShiftBody": {
+        "type": "object",
+        "required": [
+          "employee_id",
+          "work_date",
+          "start_time",
+          "end_time",
+          "modality"
+        ],
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityBody"
+            }
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string",
+            "example": "17:30"
+          },
+          "modality": {
+            "type": "string",
+            "description": "`onsite` o `remote`."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hasta 200 caracteres; sin datos sensibles."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_time": {
+            "type": "string",
+            "description": "`HH:MM`; el turno no cruza medianoche (`24:00` no se admite).",
+            "example": "08:30"
+          },
+          "template_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ShiftOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "employee_id",
+          "work_date",
+          "start_time",
+          "end_time",
+          "modality",
+          "revision",
+          "activities"
+        ],
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            }
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string",
+            "example": "17:30"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modality": {
+            "type": "string",
+            "description": "`onsite` o `remote`."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start_time": {
+            "type": "string",
+            "example": "08:30"
+          },
+          "template_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ShiftResult": {
+        "type": "object",
+        "required": [
+          "shift",
+          "findings"
+        ],
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingDto"
+            },
+            "description": "Avisos (no bloqueantes) del turno guardado."
+          },
+          "shift": {
+            "$ref": "#/components/schemas/ShiftOut"
+          }
+        }
+      },
+      "ShiftTemplate": {
+        "type": "object",
+        "description": "Plantilla de turno con sus actividades ordenadas por inicio.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "start_time",
+          "end_time",
+          "active",
+          "revision",
+          "activities"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateActivity"
+            }
+          },
+          "code": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modality": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`onsite` o `remote`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "work_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "Skipped": {
+        "type": "object",
+        "required": [
+          "employee_id",
+          "employee_name",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "`employee_not_in_unit`, `date_outside_period` o el primer código de error de validación\nque haría rechazar el turno copiado (p. ej. `closed_day`, `meal_minutes_mismatch`)."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "work_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Fecha del turno ya desplazada al nuevo periodo."
+          }
+        }
+      },
+      "TemplateActivity": {
+        "type": "object",
+        "required": [
+          "id",
+          "activity_id",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "`HH:MM`."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "`HH:MM`."
+          }
+        }
+      },
+      "TemplateActivityInput": {
+        "type": "object",
+        "required": [
+          "activity_id",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "`HH:MM` (sin segundos)."
+          }
+        }
+      },
+      "UnitCalendarOut": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "calendar_id",
+          "valid_from"
+        ],
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "UpdateShiftBody": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ShiftBody"
+          },
+          {
+            "type": "object",
+            "required": [
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Revisión del turno que se editó (concurrencia optimista)."
+              }
+            }
+          }
+        ]
+      },
+      "VersionDetail": {
+        "type": "object",
+        "required": [
+          "version",
+          "employees",
+          "shifts"
+        ],
+        "properties": {
+          "employees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeOut"
+            }
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShiftOut"
+            }
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionOut"
+          }
+        }
+      },
+      "VersionOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "unit",
+          "period_start",
+          "period_end_exclusive",
+          "kind",
+          "status",
+          "label",
+          "revision",
+          "shift_count",
+          "created_at",
+          "created_by_name"
+        ],
+        "properties": {
+          "base_version_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`plan` o `scenario`."
+          },
+          "label": {
+            "type": "string"
+          },
+          "period_end_exclusive": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "shift_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "description": "`draft`, `in_review`, `published`, `superseded` o `discarded`."
+          },
+          "unit": {
+            "$ref": "#/components/schemas/NamedRef"
+          }
+        }
+      },
+      "WorkProfile": {
+        "type": "object",
+        "description": "Perfil de jornada: minutos de referencia configurables (las discrepancias son avisos, BR-07).",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "paid_minutes",
+          "meal_minutes",
+          "break_minutes",
+          "active",
+          "revision"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "break_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "meal_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "paid_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       }
