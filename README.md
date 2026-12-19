@@ -1,0 +1,3 @@
+# AquaPlan · documentación inicial v0.1
+Este paquete contiene documentación, no software instalado. Extraer la carpeta en el futuro repositorio y conservar rutas relativas, incluyendo .agents/skills. Si el repo ya contiene AGENTS.md, integrar instrucciones conscientemente, no sobrescribir. Empezar por AGENTS.md y BIBLE.md. Los anexos especializan las reglas; ROADMAP.md es una estimación a validar. No hay datos corporativos ni código de producto.
+Las skills incluidas son borradores locales originales para el proyecto, no instaladas en ningún agente. Ajustar la ruta de descubrimiento a cada herramienta. Las skills externas solo se han referenciado; requieren evaluación y autorización antes de vendoring.

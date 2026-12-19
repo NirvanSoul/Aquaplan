@@ -1,0 +1,22 @@
+# Datos corporativos: NUNCA en el repo (AGENTS.md). Ubicación prevista: ~/AquaPlanData/
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+!**/fixtures/synthetic/**/*.csv
+local-data/
+*.dump
+*.sql.gz
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+# Build
+target/
+node_modules/
+frontend/dist/
+playwright-report/
+test-results/
+# SO / editor
+.DS_Store
+*.log

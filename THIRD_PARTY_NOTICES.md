@@ -1,0 +1,13 @@
+# Third-party notices
+No se ha incorporado código, dependencia ni skill externa en esta entrega de documentación. Los repositorios de docs/DEPENDENCIES.md son referencias y candidatos, no paquetes instalados.
+Antes de importar componentes, registrar nombre, versión/commit, URL, licencia, copyright, notices y obligaciones aplicables (incluidos transitivos/assets); conservar textos de licencia requeridos. Actualizar con cada cambio de dependencia y pasar revisión de IT si procede.
+
+## Inventario Sprint 1 (2026-12-18) — dependencias directas incorporadas
+Versiones del lockfile (`Cargo.lock`, `frontend/package-lock.json`); licencia declarada por el paquete. Transitivas verificadas automáticamente por `scripts/check.sh` (`cargo deny check licenses` y `scripts/check-licenses.mjs`). Las obligaciones de atribución se cumplen conservando los textos de licencia incluidos en cada paquete; no hay código de terceros copiado en el repositorio (los componentes de `frontend/src/shared/ui/` son propios, inspirados en el patrón shadcn/ui).
+
+**Rust (runtime):** anyhow 1.0.105 (MIT OR Apache-2.0) · axum 0.8.9 (MIT) · time 0.3.55 (MIT OR Apache-2.0; sustituye a chrono/chrono-tz desde el Sprint 2, ADR-027) · rand 0.10.5 · rand_chacha 0.10.0 · serde 1.0.230 · serde_json 1.0.157 · sha2 0.11.3 · sqlx 0.9.1 · thiserror 2.0.21 · utoipa 6.0.0 · uuid 1.29.3 (todas MIT OR Apache-2.0) · tokio 1.54.2 · tower 0.5.3 · tower-http 0.7.1 · tracing 0.1.45 · tracing-subscriber 0.3.24 (MIT). **Dev:** http-body-util 0.1.5 (MIT).
+
+**npm (runtime/bundle):** react 19.3.1 · react-dom 19.3.1 · react-router 8.5.5 · @tanstack/react-query 5.108.8 · @tanstack/react-table 9.3.1 · @tanstack/react-virtual 3.15.4 · @radix-ui/react-dialog 1.3.6 · @radix-ui/react-slot 1.5.4 · clsx 2.1.1 · tailwindcss 4.3.5 · @tailwindcss/vite 4.3.5 (MIT) · lucide-react 1.94.0 (ISC). Transitivas de build MPL-2.0: lightningcss (vía @tailwindcss/vite, solo en compilación, sin modificar).
+**npm (dev):** typescript 6.0.3 (Apache-2.0) · @playwright/test 1.66.1 (Apache-2.0) · @axe-core/playwright 4.14.1 (**MPL-2.0**, uso de pruebas sin modificar) · vite 8.4.4 · vitest 5.1.2 · @vitejs/plugin-react 6.3.1 · eslint 10.17.0 · @eslint/js 10.0.1 · typescript-eslint 8.76.0 · eslint-plugin-react-hooks 7.1.1 · globals 17.15.0 · prettier 3.10.3 · openapi-typescript 7.13.0 · jsdom 31.3.0 · @testing-library/{dom 10.4.2, react 16.3.3, jest-dom 8.0.0, user-event 14.6.15} · @types/{node, react, react-dom} (MIT).
+
+**Herramientas locales (no distribuidas):** PostgreSQL 18.7 (PostgreSQL License), compilado desde fuente oficial con checksum SHA-256 verificado, en `~/.aquaplan-tools/pg18` · cargo-deny 0.22.3 (MIT OR Apache-2.0) · Chromium headless shell preexistente en la caché de Playwright (solo pruebas locales).

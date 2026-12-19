@@ -1,0 +1,16 @@
+[package]
+name = "aquaplan-core"
+description = "Dominio puro de AquaPlan: identificadores, vigencias, jerarquía. Sin E/S."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+time.workspace = true
+uuid.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

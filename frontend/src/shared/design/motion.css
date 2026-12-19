@@ -1,0 +1,59 @@
+/* Tokens de motion (docs/MOTION_GUIDELINES.md). Solo opacity/transform/color. */
+:root {
+  --motion-fast: 150ms;
+  --motion-normal: 220ms;
+  --motion-slow: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+.motion-color {
+  transition:
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
+}
+.motion-sidebar {
+  transition: width var(--motion-normal) var(--ease-out);
+}
+.motion-fade-in {
+  animation: aq-fade-in var(--motion-normal) var(--ease-out);
+}
+.motion-pop-in {
+  animation: aq-pop-in var(--motion-normal) var(--ease-out);
+}
+.motion-skeleton {
+  animation: aq-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes aq-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aq-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes aq-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Reducción de movimiento: se anulan transiciones y animaciones no esenciales. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-skeleton {
+    animation: none;
+  }
+}
