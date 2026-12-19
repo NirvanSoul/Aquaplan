@@ -5,6 +5,10 @@
 *.csv
 !**/fixtures/synthetic/**/*.csv
 local-data/
+# Carpeta de Excel con datos reales de Alan (nunca al repo público)
+/Excel/
+/excel/
+/EXCEL/
 *.dump
 *.sql.gz
 # Secretos y entorno

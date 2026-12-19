@@ -585,69 +585,80 @@ async fn planificacion(
 
     let perfil_de: std::collections::HashMap<Uuid, bool> =
         ids.iter().copied().zip(es8.iter().copied()).collect();
-    let mut s_id = Vec::new();
-    let mut s_emp = Vec::new();
-    let mut s_off = Vec::new();
-    let mut s_ini: Vec<&str> = Vec::new();
-    let mut s_fin: Vec<&str> = Vec::new();
-    let mut s_mod: Vec<&str> = Vec::new();
-    let mut s_tpl = Vec::new();
-    let mut a_shift = Vec::new();
-    let mut a_act = Vec::new();
-    let mut a_ini: Vec<&str> = Vec::new();
-    let mut a_fin: Vec<&str> = Vec::new();
-    const LLAMADAS_8: [(&str, &str, &str, &str); 3] = [
-        ("08:30", "12:00", "13:00", "17:30"),
-        ("08:30", "12:30", "13:30", "17:30"),
-        ("08:30", "13:00", "14:00", "17:30"),
-    ];
-    for (e, _, _) in activos {
-        let es_8 = perfil_de.get(e).copied().unwrap_or(true);
-        let sup = todos.iter().any(|(x, s)| x == e && *s);
-        let k = pick(rng, 3);
-        let remoto = !sup && pick(rng, 100) < 10;
-        for dia in 0..5i32 {
-            let sid = id(rng);
-            let mut tramos: Vec<(usize, &str, &str)> = Vec::new();
-            let (ini, fin, tpl);
-            if es_8 {
-                (ini, fin, tpl) = ("08:30", "17:30", t8);
-                let (a1, a2, b1, b2) = LLAMADAS_8[k];
-                tramos.push((llamadas, a1, a2));
-                tramos.push((almuerzo, a2, b1));
-                tramos.push((llamadas, b1, b2));
-            } else {
-                (ini, fin, tpl) = ("08:30", "14:30", t6);
-                tramos.extend_from_slice(&tramos6);
-            }
-            s_id.push(sid);
-            s_emp.push(*e);
-            s_off.push(dia);
-            s_ini.push(ini);
-            s_fin.push(fin);
-            s_mod.push(if remoto { "remote" } else { "onsite" });
-            s_tpl.push(tpl);
-            for (a, i, f) in tramos {
-                a_shift.push(sid);
-                a_act.push(act_id[a]);
-                a_ini.push(i);
-                a_fin.push(f);
+    // Semana actual (borrador) y semana anterior (publicada) para probar comparación y "Mi horario".
+    let previa = id(rng);
+    sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, status, label, created_by, status_changed_by) VALUES ($1,$2,daterange($3::date - 7, $3::date),'plan','draft','Semana anterior (demo, publicada)',$4,$4)")
+        .bind(previa).bind(root).bind(&lunes).bind(planning_user).execute(&mut **tx).await?;
+    let (mut total_shifts, mut total_acts) = (0, 0);
+    for (vers, desplaz) in [(version, 0i32), (previa, -7i32)] {
+        let mut s_id = Vec::new();
+        let mut s_emp = Vec::new();
+        let mut s_off = Vec::new();
+        let mut s_ini: Vec<&str> = Vec::new();
+        let mut s_fin: Vec<&str> = Vec::new();
+        let mut s_mod: Vec<&str> = Vec::new();
+        let mut s_tpl = Vec::new();
+        let mut a_shift = Vec::new();
+        let mut a_act = Vec::new();
+        let mut a_ini: Vec<&str> = Vec::new();
+        let mut a_fin: Vec<&str> = Vec::new();
+        const LLAMADAS_8: [(&str, &str, &str, &str); 3] = [
+            ("08:30", "12:00", "13:00", "17:30"),
+            ("08:30", "12:30", "13:30", "17:30"),
+            ("08:30", "13:00", "14:00", "17:30"),
+        ];
+        for (e, _, _) in activos {
+            let es_8 = perfil_de.get(e).copied().unwrap_or(true);
+            let sup = todos.iter().any(|(x, s)| x == e && *s);
+            let k = pick(rng, 3);
+            let remoto = !sup && pick(rng, 100) < 10;
+            for dia in 0..5i32 {
+                let sid = id(rng);
+                let mut tramos: Vec<(usize, &str, &str)> = Vec::new();
+                let (ini, fin, tpl);
+                if es_8 {
+                    (ini, fin, tpl) = ("08:30", "17:30", t8);
+                    let (a1, a2, b1, b2) = LLAMADAS_8[k];
+                    tramos.push((llamadas, a1, a2));
+                    tramos.push((almuerzo, a2, b1));
+                    tramos.push((llamadas, b1, b2));
+                } else {
+                    (ini, fin, tpl) = ("08:30", "14:30", t6);
+                    tramos.extend_from_slice(&tramos6);
+                }
+                s_id.push(sid);
+                s_emp.push(*e);
+                s_off.push(dia);
+                s_ini.push(ini);
+                s_fin.push(fin);
+                s_mod.push(if remoto { "remote" } else { "onsite" });
+                s_tpl.push(tpl);
+                for (a, i, f) in tramos {
+                    a_shift.push(sid);
+                    a_act.push(act_id[a]);
+                    a_ini.push(i);
+                    a_fin.push(f);
+                }
             }
         }
-    }
-    sqlx::query("INSERT INTO shift_assignments (id, version_id, employee_id, work_date, start_time, end_time, modality, template_id) SELECT a, $1, b, $8::date + c, d::time, e::time, f, g FROM UNNEST($2::uuid[],$3::uuid[],$4::int[],$5::text[],$6::text[],$7::text[],$9::uuid[]) AS t(a,b,c,d,e,f,g)")
-        .bind(version).bind(&s_id).bind(&s_emp).bind(&s_off).bind(&s_ini).bind(&s_fin).bind(&s_mod)
-        .bind(&lunes).bind(&s_tpl)
+        sqlx::query("INSERT INTO shift_assignments (id, version_id, employee_id, work_date, start_time, end_time, modality, template_id) SELECT a, $1, b, $8::date + c + $10::int, d::time, e::time, f, g FROM UNNEST($2::uuid[],$3::uuid[],$4::int[],$5::text[],$6::text[],$7::text[],$9::uuid[]) AS t(a,b,c,d,e,f,g)")
+        .bind(vers).bind(&s_id).bind(&s_emp).bind(&s_off).bind(&s_ini).bind(&s_fin).bind(&s_mod)
+        .bind(&lunes).bind(&s_tpl).bind(desplaz)
         .execute(&mut **tx).await?;
-    sqlx::query("INSERT INTO activity_assignments (shift_id, activity_id, start_time, end_time) SELECT a, b, c::time, d::time FROM UNNEST($1::uuid[],$2::uuid[],$3::text[],$4::text[]) AS t(a,b,c,d)")
+        sqlx::query("INSERT INTO activity_assignments (shift_id, activity_id, start_time, end_time) SELECT a, b, c::time, d::time FROM UNNEST($1::uuid[],$2::uuid[],$3::text[],$4::text[]) AS t(a,b,c,d)")
         .bind(&a_shift).bind(&a_act).bind(&a_ini).bind(&a_fin)
         .execute(&mut **tx).await?;
+        total_shifts += s_id.len();
+        total_acts += a_shift.len();
+    }
+    sqlx::query("UPDATE schedule_versions SET status = 'published', published_by = $2, status_changed_by = $2 WHERE id = $1")
+        .bind(previa).bind(planning_user).execute(&mut **tx).await?;
     Ok(PlanSummary {
         activities: ACT.len(),
         work_profiles: 2,
         templates: 2,
-        versions: 1,
-        shifts: s_id.len(),
-        activity_assignments: a_shift.len(),
+        versions: 2,
+        shifts: total_shifts,
+        activity_assignments: total_acts,
     })
 }

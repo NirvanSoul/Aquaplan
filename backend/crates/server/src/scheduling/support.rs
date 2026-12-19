@@ -45,6 +45,12 @@ use crate::{
 pub enum ScheduleError {
     Api(ApiError),
     Validation(Vec<FindingDto>),
+    /// 409 con hallazgos (`has_blocking_findings`, `warnings_not_acknowledged`).
+    Blocked {
+        code: &'static str,
+        message: &'static str,
+        findings: Vec<FindingDto>,
+    },
 }
 
 impl From<ApiError> for ScheduleError {
@@ -69,6 +75,20 @@ impl IntoResponse for ScheduleError {
     fn into_response(self) -> Response {
         match self {
             Self::Api(e) => e.into_response(),
+            Self::Blocked {
+                code,
+                message,
+                findings,
+            } => (
+                StatusCode::CONFLICT,
+                Json(json!({"error": {
+                    "code": code,
+                    "message": message,
+                    "findings": findings,
+                    "correlation_id": correlation_id(),
+                }})),
+            )
+                .into_response(),
             Self::Validation(findings) => (
                 StatusCode::BAD_REQUEST,
                 Json(json!({"error": {
@@ -108,7 +128,28 @@ pub fn map_db(e: sqlx::Error) -> ApiError {
                     "Una actividad queda fuera del turno.",
                 );
             }
+            Some("AQ005") => {
+                return ApiError::conflict(
+                    "invalid_status_transition",
+                    "Cambio de estado no permitido para esta versión.",
+                );
+            }
+            Some("AQ006") => {
+                return ApiError::conflict(
+                    "scenario_not_publishable",
+                    "Un escenario no se puede publicar.",
+                );
+            }
             Some("23P01") => {
+                if db
+                    .constraint()
+                    .is_some_and(|c| c.starts_with("schedule_versions"))
+                {
+                    return ApiError::conflict(
+                        "publication_conflict",
+                        "Ya hay un horario publicado que se solapa con este periodo.",
+                    );
+                }
                 if db.constraint().is_some_and(|c| c.contains("activity")) {
                     return ApiError::new(
                         StatusCode::BAD_REQUEST,
@@ -283,6 +324,13 @@ pub struct VersionOut {
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     pub created_by_name: String,
+    /// Momento de publicación (solo versiones que fueron publicadas).
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub published_at: Option<OffsetDateTime>,
+    pub published_by_name: Option<String>,
+    /// Versión que sustituyó a ésta (estado `superseded`).
+    pub superseded_by_version_id: Option<Uuid>,
+    pub published_note: Option<String>,
 }
 
 #[derive(Debug, FromRow)]
@@ -300,6 +348,10 @@ pub struct VersionRow {
     shift_count: i64,
     created_at: OffsetDateTime,
     created_by_name: String,
+    published_at: Option<OffsetDateTime>,
+    published_by_name: Option<String>,
+    superseded_by_version_id: Option<Uuid>,
+    published_note: Option<String>,
 }
 
 impl From<VersionRow> for VersionOut {
@@ -320,6 +372,10 @@ impl From<VersionRow> for VersionOut {
             shift_count: r.shift_count,
             created_at: r.created_at,
             created_by_name: r.created_by_name,
+            published_at: r.published_at,
+            published_by_name: r.published_by_name,
+            superseded_by_version_id: r.superseded_by_version_id,
+            published_note: r.published_note,
         }
     }
 }
@@ -328,10 +384,13 @@ pub const VERSION_SELECT: &str = "SELECT v.id, v.unit_id, u.name AS unit_name,
         lower(v.period) AS period_start, upper(v.period) AS period_end_exclusive,
         v.kind, v.status, v.label, v.base_version_id, v.revision,
         (SELECT count(*) FROM shift_assignments s WHERE s.version_id = v.id) AS shift_count,
-        v.created_at, cu.display_name AS created_by_name
+        v.created_at, cu.display_name AS created_by_name,
+        v.published_at, pu.display_name AS published_by_name,
+        v.superseded_by_version_id, v.published_note
      FROM schedule_versions v
      JOIN org_units u ON u.id = v.unit_id
-     JOIN users cu ON cu.id = v.created_by";
+     JOIN users cu ON cu.id = v.created_by
+     LEFT JOIN users pu ON pu.id = v.published_by";
 
 pub async fn fetch_version(conn: &mut PgConnection, id: Uuid) -> Result<VersionOut, ApiError> {
     let row = sqlx::query_as::<_, VersionRow>(sqlx::AssertSqlSafe(format!(
@@ -413,6 +472,26 @@ pub async fn authorize(
     }
     if write && !has_permission(user, "schedule.write", Some(meta.unit_id), at, &state.pool).await?
     {
+        return Err(ApiError::forbidden());
+    }
+    Ok(meta)
+}
+
+/// Como [`authorize`] pero exigiendo un permiso arbitrario de escritura (p. ej. `schedule.publish`).
+pub async fn authorize_with(
+    state: &AppState,
+    user: &CurrentUser,
+    id: Uuid,
+    permission: &str,
+) -> Result<VersionMeta, ApiError> {
+    let meta = fetch_meta(&state.pool, id)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    let at = today(&state.pool, &state.config.timezone).await?;
+    if !has_permission(user, "schedule.read", Some(meta.unit_id), at, &state.pool).await? {
+        return Err(ApiError::not_found());
+    }
+    if !has_permission(user, permission, Some(meta.unit_id), at, &state.pool).await? {
         return Err(ApiError::forbidden());
     }
     Ok(meta)

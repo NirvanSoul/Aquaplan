@@ -1418,6 +1418,24 @@ async fn perf_900(pool: PgPool) {
         format!("/schedules/{v}/export.csv"),
     )
     .await;
+    let t = Instant::now();
+    let (st, d) = call(
+        &f.app,
+        &f.pl,
+        Method::POST,
+        &format!("/schedules/{v}/derive"),
+        Some(json!({"label": "Derivado"})),
+    )
+    .await;
+    assert_eq!(st, 201, "{d}");
+    println!("PERF derive (9000 turnos): {} ms", t.elapsed().as_millis());
+    let v2 = d["version"]["id"].as_str().expect("id").to_owned();
+    let p_diff = measure(
+        "GET /schedules/{a}/diff/{b} (9000 vs 9000)",
+        format!("/schedules/{v}/diff/{v2}"),
+    )
+    .await;
+    assert!(p_diff < 300, "diff p95 {p_diff} ms");
     println!("PERF bulk 900x5 (4500 turnos): {bulk_ms} ms; csv p95={p_csv} ms; cov p95={p_cov} ms");
     assert!(bulk_ms < 3000, "bulk {bulk_ms} ms");
     assert!(p_detail < 300, "detalle p95 {p_detail} ms");

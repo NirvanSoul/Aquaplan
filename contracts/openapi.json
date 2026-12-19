@@ -541,6 +541,81 @@
         ]
       }
     },
+    "/api/v1/me/schedule": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /me/schedule?from=&to=",
+        "operationId": "my_schedule",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Por defecto, el lunes de la semana ISO actual.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Inclusive; por defecto, el domingo de esa semana. Máximo 62 días en total.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySchedule"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "no_employee_link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/org/teams": {
       "get": {
         "tags": [
@@ -1407,6 +1482,71 @@
         ]
       }
     },
+    "/api/v1/schedules/{a}/diff/{b}": {
+      "get": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "GET /schedules/{a}/diff/{b}",
+        "operationId": "diff",
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "description": "Versión de referencia («antes»)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "description": "Versión comparada («después»)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiffOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/schedules/{id}": {
       "get": {
         "tags": [
@@ -1513,6 +1653,80 @@
             }
           },
           "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/derive": {
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "POST /schedules/{id}/derive",
+        "operationId": "derive",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Versión de origen (cualquier estado)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeriveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1708,6 +1922,90 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/publish": {
+      "post": {
+        "tags": [
+          "schedules"
+        ],
+        "summary": "POST /schedules/{id}/publish",
+        "operationId": "publish",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identificador del borrador",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "revision_conflict, version_not_editable, scenario_not_publishable, has_blocking_findings y warnings_not_acknowledged (ambos con `findings`), publication_conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -3688,6 +3986,197 @@
           }
         }
       },
+      "DeriveBody": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "period_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Nuevo inicio del periodo (las fechas se desplazan como en la copia); por defecto el mismo."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DiffActivity": {
+        "type": "object",
+        "required": [
+          "activity_id",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "end_time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "start_time": {
+            "type": "string",
+            "example": "08:30"
+          }
+        }
+      },
+      "DiffChange": {
+        "type": "object",
+        "required": [
+          "employee_id",
+          "employee_name",
+          "work_date",
+          "change",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "after": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiffShift"
+            },
+            "description": "Turnos del día en la versión `b` (vacío si `removed`)."
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiffShift"
+            },
+            "description": "Turnos del día en la versión `a` (vacío si `added`)."
+          },
+          "change": {
+            "type": "string",
+            "description": "`added`, `removed` o `changed`."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "DiffOut": {
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "summary",
+          "changes"
+        ],
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/DiffVersionRef"
+          },
+          "b": {
+            "$ref": "#/components/schemas/DiffVersionRef"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiffChange"
+            },
+            "description": "Solo lo distinto; orden: nombre de empleado, fecha."
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DiffSummary"
+          }
+        }
+      },
+      "DiffShift": {
+        "type": "object",
+        "required": [
+          "start_time",
+          "end_time",
+          "modality",
+          "activities"
+        ],
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiffActivity"
+            }
+          },
+          "end_time": {
+            "type": "string",
+            "example": "17:30"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string",
+            "example": "08:30"
+          }
+        }
+      },
+      "DiffSummary": {
+        "type": "object",
+        "required": [
+          "added",
+          "removed",
+          "changed",
+          "unchanged"
+        ],
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "removed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unchanged": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DiffVersionRef": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
       "DiscardBody": {
         "type": "object",
         "required": [
@@ -4235,6 +4724,120 @@
           }
         }
       },
+      "MyActivity": {
+        "type": "object",
+        "required": [
+          "activity_id",
+          "name",
+          "kind",
+          "color_token",
+          "start_time",
+          "end_time"
+        ],
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "color_token": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`work`, `break`, `meal`, …"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string",
+            "example": "08:30"
+          }
+        }
+      },
+      "MySchedule": {
+        "type": "object",
+        "required": [
+          "employee",
+          "from",
+          "to",
+          "shifts"
+        ],
+        "properties": {
+          "employee": {
+            "$ref": "#/components/schemas/NamedRef"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "shifts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyShift"
+            }
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "MyShift": {
+        "type": "object",
+        "required": [
+          "id",
+          "work_date",
+          "start_time",
+          "end_time",
+          "modality",
+          "version_id",
+          "version_label",
+          "unit_name",
+          "activities"
+        ],
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyActivity"
+            }
+          },
+          "end_time": {
+            "type": "string",
+            "example": "17:30"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string",
+            "example": "08:30"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "version_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version_label": {
+            "type": "string"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
       "NamedRef": {
         "type": "object",
         "required": [
@@ -4684,6 +5287,64 @@
           }
         }
       },
+      "PublishBody": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "acknowledge_warnings": {
+            "type": "boolean",
+            "description": "Obligatorio `true` si hay avisos (no errores)."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nota visible de la publicación (hasta 500 caracteres)."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Revisión de la versión que se está viendo (concurrencia optimista)."
+          }
+        }
+      },
+      "PublishResult": {
+        "type": "object",
+        "required": [
+          "version",
+          "superseded_version_ids",
+          "warnings"
+        ],
+        "properties": {
+          "superseded_version_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Versiones publicadas que quedan `superseded` por esta."
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionOut"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingDto"
+            },
+            "description": "Avisos reconocidos al publicar."
+          }
+        }
+      },
       "SetEmployeeWorkProfile": {
         "type": "object",
         "required": [
@@ -5129,6 +5790,26 @@
             "type": "string",
             "format": "date"
           },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Momento de publicación (solo versiones que fueron publicadas)."
+          },
+          "published_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "revision": {
             "type": "integer",
             "format": "int32"
@@ -5140,6 +5821,14 @@
           "status": {
             "type": "string",
             "description": "`draft`, `in_review`, `published`, `superseded` o `discarded`."
+          },
+          "superseded_by_version_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Versión que sustituyó a ésta (estado `superseded`)."
           },
           "unit": {
             "$ref": "#/components/schemas/NamedRef"

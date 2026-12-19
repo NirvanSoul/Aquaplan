@@ -5,8 +5,12 @@
 //! transacción.
 
 pub mod catalog;
+pub mod copy;
+pub mod diff;
 pub mod export;
 pub mod findings;
+pub mod me;
+pub mod publication;
 pub mod shifts;
 pub mod support;
 pub mod versions;
@@ -33,6 +37,10 @@ pub fn router() -> Router<AppState> {
             put(shifts::replace).delete(shifts::delete),
         )
         .route("/schedules/{id}/discard", post(versions::discard))
+        .route("/schedules/{id}/publish", post(publication::publish))
+        .route("/schedules/{id}/derive", post(publication::derive))
+        .route("/schedules/{a}/diff/{b}", get(diff::diff))
+        .route("/me/schedule", get(me::my_schedule))
         .route("/schedules/{id}/export.csv", get(export::export_csv))
         .merge(catalog::router())
 }
@@ -50,7 +58,11 @@ pub fn router() -> Router<AppState> {
         shifts::replace,
         shifts::delete,
         shifts::bulk,
-        export::export_csv
+        export::export_csv,
+        publication::publish,
+        publication::derive,
+        diff::diff,
+        me::my_schedule
     ),
     components(schemas(
         support::FindingDto,
@@ -61,7 +73,8 @@ pub fn router() -> Router<AppState> {
         support::ProfileRef,
         versions::VersionDetail,
         versions::CreateResult,
-        versions::Skipped
+        copy::Skipped,
+        publication::PublishResult
     ))
 )]
 pub struct SchedulingApi;

@@ -21,7 +21,7 @@ async fn migraciones_aplican_y_siembran_roles(pool: PgPool) {
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(perms, 18);
+    assert_eq!(perms, 22);
 }
 
 #[sqlx::test(migrations = "../../migrations")]
@@ -392,14 +392,15 @@ async fn versiones_periodo_y_exclusividad_publicada(pool: PgPool) {
     .await
     .unwrap_err();
     assert_eq!(sqlstate(&e), "23P01");
-    ins(
+    let e = ins(
         "00000000-0000-0000-0000-0000000000b5",
         "[2032-01-05,2032-01-12)",
         "scenario",
         "published",
     )
     .await
-    .unwrap();
+    .unwrap_err();
+    assert_eq!(sqlstate(&e), "AQ006");
     ins(
         "00000000-0000-0000-0000-0000000000b6",
         "[2032-01-05,2032-01-12)",
@@ -604,7 +605,7 @@ async fn inmutabilidad_fuera_de_borrador_y_cascada(pool: PgPool) {
         .unwrap();
     assert_eq!(n, 1);
     // Cambios de estado vía SQL del migrador; cualquier estado distinto de draft es inmutable.
-    for st in ["in_review", "published", "superseded", "discarded"] {
+    for st in ["in_review", "published", "superseded"] {
         sqlx::query("UPDATE schedule_versions SET status = $1 WHERE id = $2::uuid")
             .bind(st)
             .bind(V)
@@ -647,12 +648,7 @@ async fn inmutabilidad_fuera_de_borrador_y_cascada(pool: PgPool) {
             assert_eq!(sqlstate(&e), "AQ001", "{st}: {e}");
         }
     }
-    // Mover un turno hacia una versión no borrador también se rechaza.
-    sqlx::query("UPDATE schedule_versions SET status = 'draft' WHERE id = $1::uuid")
-        .bind(V)
-        .execute(&pool)
-        .await
-        .unwrap();
+    // Mover un turno hacia otra versión no borrador también se rechaza.
     sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, status, label, created_by) VALUES ($1::uuid, $2::uuid, '[2030-01-01,2030-01-08)', 'plan', 'published', 'p', '00000000-0000-0000-0000-0000000000f1')")
         .bind(V2).bind(U).execute(&pool).await.unwrap();
     let e = sqlx::query("UPDATE shift_assignments SET version_id = $1::uuid")
@@ -661,11 +657,118 @@ async fn inmutabilidad_fuera_de_borrador_y_cascada(pool: PgPool) {
         .await
         .unwrap_err();
     assert_eq!(sqlstate(&e), "AQ001");
-    // De vuelta en borrador, el borrado funciona.
-    sqlx::query("DELETE FROM shift_assignments")
+    // Un borrador descartado también es inmutable.
+    let v3 = "00000000-0000-0000-0000-0000000000b8";
+    sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, label, created_by) VALUES ($1::uuid, $2::uuid, '[2040-01-01,2040-01-08)', 'plan', 'd', '00000000-0000-0000-0000-0000000000f1')")
+        .bind(v3).bind(U).execute(&pool).await.unwrap();
+    turno(
+        &pool,
+        "00000000-0000-0000-0000-0000000000c8",
+        v3,
+        E1,
+        "2040-01-02",
+        "08:30",
+        "09:30",
+    )
+    .await
+    .unwrap();
+    sqlx::query("UPDATE schedule_versions SET status = 'discarded' WHERE id = $1::uuid")
+        .bind(v3)
         .execute(&pool)
         .await
         .unwrap();
+    let e = sqlx::query("DELETE FROM shift_assignments WHERE version_id = $1::uuid")
+        .bind(v3)
+        .execute(&pool)
+        .await
+        .unwrap_err();
+    assert_eq!(sqlstate(&e), "AQ001");
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn transiciones_de_estado_y_campos_inmutables(pool: PgPool) {
+    base_horarios(&pool).await;
+    let estados = ["draft", "in_review", "published", "superseded", "discarded"];
+    let permitidas = [
+        ("draft", "in_review"),
+        ("in_review", "draft"),
+        ("draft", "published"),
+        ("in_review", "published"),
+        ("published", "superseded"),
+        ("draft", "discarded"),
+        ("in_review", "discarded"),
+    ];
+    // Matriz completa: cada par origen/destino sobre una versión nueva en el estado de origen.
+    for (i, from) in estados.iter().enumerate() {
+        for to in estados {
+            let id = format!("00000000-0000-0000-0000-00000000{:02}{:02}", 10 + i, 0);
+            sqlx::query("DELETE FROM schedule_versions WHERE id = $1::uuid")
+                .bind(&id)
+                .execute(&pool)
+                .await
+                .ok();
+            sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, status, label, created_by) VALUES ($1::uuid, $2::uuid, '[2050-01-01,2050-01-08)', 'plan', $3, 'x', '00000000-0000-0000-0000-0000000000f1')")
+                .bind(&id).bind(U).bind(from).execute(&pool).await.unwrap();
+            let r = sqlx::query("UPDATE schedule_versions SET status = $2 WHERE id = $1::uuid")
+                .bind(&id)
+                .bind(to)
+                .execute(&pool)
+                .await;
+            if *from == to || permitidas.contains(&(*from, to)) {
+                r.unwrap_or_else(|e| panic!("{from}->{to} debía permitirse: {e}"));
+            } else {
+                assert_eq!(sqlstate(&r.unwrap_err()), "AQ005", "{from}->{to}");
+            }
+            sqlx::query("DELETE FROM schedule_versions WHERE id = $1::uuid")
+                .bind(&id)
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+    }
+    // Un escenario nunca se publica (ni nace publicado).
+    sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, label, created_by) VALUES ('00000000-0000-0000-0000-0000000000b9', $1::uuid, '[2060-01-01,2060-01-08)', 'scenario', 's', '00000000-0000-0000-0000-0000000000f1')").bind(U).execute(&pool).await.unwrap();
+    let e = sqlx::query("UPDATE schedule_versions SET status = 'published' WHERE id = '00000000-0000-0000-0000-0000000000b9'").execute(&pool).await.unwrap_err();
+    assert_eq!(sqlstate(&e), "AQ006");
+    // Publicar fija published_at; pasa a in_review/draft sin tocar campos; después de salir de
+    // borrador, unit/periodo/kind/base son inmutables y published_at/by no cambian.
+    let f1 = "00000000-0000-0000-0000-0000000000f1";
+    sqlx::query("UPDATE schedule_versions SET status = 'published', published_by = $2::uuid, published_note = 'n' WHERE id = $1::uuid")
+        .bind(V).bind(f1).execute(&pool).await.unwrap();
+    let con_fecha: bool = sqlx::query_scalar(
+        "SELECT published_at IS NOT NULL FROM schedule_versions WHERE id = $1::uuid",
+    )
+    .bind(V)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(con_fecha);
+    for sql in [
+        "UPDATE schedule_versions SET period = '[2030-01-01,2030-01-09)'",
+        "UPDATE schedule_versions SET kind = 'scenario'",
+        "UPDATE schedule_versions SET base_version_id = '00000000-0000-0000-0000-0000000000b9'",
+        "UPDATE schedule_versions SET unit_id = unit_id, published_at = now() - interval '1 day'",
+        "UPDATE schedule_versions SET published_by = NULL",
+    ] {
+        let e = sqlx::query(sqlx::AssertSqlSafe(format!("{sql} WHERE id = '{V}'")))
+            .execute(&pool)
+            .await
+            .unwrap_err();
+        // published -> scenario salta AQ006 antes que AQ005: ambos prohíben el cambio.
+        let esperado = if sql.contains("kind") {
+            "AQ006"
+        } else {
+            "AQ005"
+        };
+        assert_eq!(sqlstate(&e), esperado, "{sql}");
+    }
+    // Superseder con su sustituta (campo permitido) y metadatos intactos.
+    sqlx::query("UPDATE schedule_versions SET status = 'superseded', superseded_by_version_id = '00000000-0000-0000-0000-0000000000b9' WHERE id = $1::uuid").bind(V).execute(&pool).await.unwrap();
+    // Un solo plan publicado por unidad y periodo solapado sigue vigente.
+    sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, status, label, created_by) VALUES ('00000000-0000-0000-0000-0000000000ba', $1::uuid, '[2030-01-01,2030-01-08)', 'plan', 'published', 'a', $2::uuid)").bind(U).bind(f1).execute(&pool).await.unwrap();
+    sqlx::query("INSERT INTO schedule_versions (id, unit_id, period, kind, label, created_by) VALUES ('00000000-0000-0000-0000-0000000000bb', $1::uuid, '[2030-01-05,2030-01-12)', 'plan', 'b', $2::uuid)").bind(U).bind(f1).execute(&pool).await.unwrap();
+    let e = sqlx::query("UPDATE schedule_versions SET status = 'published' WHERE id = '00000000-0000-0000-0000-0000000000bb'").execute(&pool).await.unwrap_err();
+    assert_eq!(sqlstate(&e), "23P01");
 }
 
 #[sqlx::test(migrations = "../../migrations")]
@@ -720,11 +823,15 @@ async fn permisos_de_planificacion_sembrados(pool: PgPool) {
         p,
         [
             "admin:catalog.write",
+            "agent:schedule.read_own",
             "direction:schedule.read",
             "planning:catalog.write",
+            "planning:schedule.publish",
             "planning:schedule.read",
+            "planning:schedule.read_own",
             "planning:schedule.write",
             "supervisor:schedule.read",
+            "supervisor:schedule.read_own",
         ]
     );
 }
@@ -734,13 +841,13 @@ async fn seed_planificacion_conteos_y_determinismo(pool: PgPool) {
     let s = run_seed(&pool, &opt(200)).await.unwrap();
     assert_eq!(
         (s.activities, s.work_profiles, s.templates, s.versions),
-        (6, 2, 2, 1)
+        (6, 2, 2, 2)
     );
     let activos: i64 = sqlx::query_scalar("SELECT count(*) FROM employees WHERE status = 'active'")
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(s.shifts as i64, activos * 5);
+    assert_eq!(s.shifts as i64, activos * 10);
     let n = |t: &'static str| {
         let pool = pool.clone();
         async move {
@@ -763,7 +870,7 @@ async fn seed_planificacion_conteos_y_determinismo(pool: PgPool) {
     let (tz, status, lunes, ok_root): (String, String, bool, bool) = sqlx::query_as(
         "SELECT c.timezone, v.status, extract(isodow FROM lower(v.period)) = 1 AND upper(v.period) - lower(v.period) = 7,
                 v.unit_id = (SELECT id FROM org_units WHERE code = 'RAIZ')
-         FROM schedule_versions v, calendars c",
+         FROM schedule_versions v, calendars c WHERE v.status = 'draft'",
     ).fetch_one(&pool).await.unwrap();
     assert_eq!(
         (tz.as_str(), status.as_str(), lunes, ok_root),
@@ -807,4 +914,27 @@ async fn seed_planificacion_conteos_y_determinismo(pool: PgPool) {
     .unwrap();
     assert_eq!(s, s2);
     assert_eq!(a, firma(pool.clone()).await);
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn seed_semana_previa_publicada_y_usuarios_vinculados(pool: PgPool) {
+    run_seed(&pool, &opt(200)).await.unwrap();
+    let (n, ok): (i64, bool) = sqlx::query_as(
+        "SELECT count(*), bool_and(published_by = (SELECT u.id FROM users u WHERE u.display_name = 'Demo Planificación')
+            AND published_at IS NOT NULL AND upper(period) = (SELECT lower(period) FROM schedule_versions WHERE status = 'draft'))
+         FROM schedule_versions WHERE status = 'published'",
+    ).fetch_one(&pool).await.unwrap();
+    assert_eq!((n, ok), (1, true));
+    // Usuarios agente/supervisión vinculados a empleados activos con turno en el borrador y en la publicada.
+    let sin_turnos: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM users u JOIN user_role_scopes s ON s.user_id = u.id JOIN access_roles r ON r.id = s.role_id
+         WHERE r.code IN ('agent','supervisor') AND (u.employee_id IS NULL OR
+           (SELECT count(DISTINCT sa.version_id) FROM shift_assignments sa WHERE sa.employee_id = u.employee_id) <> 2)",
+    ).fetch_one(&pool).await.unwrap();
+    assert_eq!(sin_turnos, 0);
+    let con_permiso: i64 = sqlx::query_scalar(
+        "SELECT count(DISTINCT u.id) FROM users u JOIN user_role_scopes s ON s.user_id = u.id JOIN role_permissions p ON p.role_id = s.role_id
+         WHERE p.permission = 'schedule.read_own' AND u.employee_id IS NOT NULL",
+    ).fetch_one(&pool).await.unwrap();
+    assert_eq!(con_permiso, 4);
 }
